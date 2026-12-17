@@ -1,10 +1,10 @@
 # Réplication de Consiglio, Lotfi et Zenios (2018) : diversification de portefeuille sur les marchés des CDS souverains
 
-Réplication en Python de l'article :
+Réplication et extension en Python de l'article :
 
 > Consiglio, A., Lotfi, S. & Zenios, S. A. (2018). *Portfolio diversification in the sovereign credit swap markets*. **Annals of Operations Research**, 266, 5-33.
 
-Le projet reprend toute la chaîne de l'article, des données brutes jusqu'aux tableaux et figures, et la compare aux valeurs publiées.
+Le projet reprend toute la chaîne de l'article, des données brutes jusqu'aux tableaux et figures, et la compare aux valeurs publiées et complète l'inclusion des transaction costs.
 
 ## Ce que fait le projet
 
@@ -57,5 +57,12 @@ Ensuite :
 0. Imports, 1. Paramètres, 2. Valeurs publiées par l'article, 3. Chargement des données, 4. Ruptures (Bai-Perron, Qu-Perron), 5. Modèles CVaR (L, LS, NZ), 6. Gestion active, 7. Performance et backtesting de la VaR, 8. Figures, 9. Enchaînement complet, 10. Exécution, 11. Résultats.
 
 ## Auteur
+## Auteur
 
-Idelchoi Bénice Kotannou, Master Ingénierie Financière, Africa Business School (UM6P).
+**Idelchoi Bénice Kotannou**
+*Financial Engineer | Economic and Financial Researcher*
+
+Master Ingénierie Financière , Africa Business School, Université Mohammed VI Polytechnique (UM6P), Rabat, Maroc
+Spécialisation *Financial Engineering and Risk Management*, Columbia University
+
+LinkedIn : [idelchoi-bénice-kotannou](https://www.linkedin.com/in/idelchoi-bénice-kotannou)
