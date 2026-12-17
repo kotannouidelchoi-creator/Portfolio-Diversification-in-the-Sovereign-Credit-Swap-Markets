@@ -1,0 +1,232 @@
+% ================================================================ CHAPITRE 4 : DONNÉES ET MÉTHODOLOGIE
+\chapter{Données et méthodologie}
+\label{ch:methodo}
+
+Ce chapitre décrit les données (section~\ref{sec:donnees}), les tests de ruptures (section~\ref{sec:met-ruptures}), les modèles d'optimisation (section~\ref{sec:met-modeles}), le protocole de gestion active (section~\ref{sec:met-backtest}) et les mesures de performance (section~\ref{sec:met-perf}). Chaque choix que l'article ne documente pas est signalé et justifié.
+
+% ----------------------------------------------------------------
+\section{Les données}
+\label{sec:donnees}
+
+\subsection{Sources}
+
+Les données sont extraites de Datastream, la source utilisée par l'article. Elles se composent de deux fichiers:
+\begin{itemize}
+  \item \texttt{Idelchoi\_CDS.xlsx}: les spreads quotidiens \emph{mid} des CDS souverains à cinq ans (contrats libellés en euros, dette senior) des dix-neuf pays, du 1\textsuperscript{er} janvier 2007 au 4 avril 2016;
+  \item \texttt{Idelchoi\_benchmark.xlsx}: l'indice \emph{DS Europe Sovereign 5Y CDS Index} (code DSESV5E) et le VSTOXX (VSTOXXI) en fréquence quotidienne, ainsi que le taux zéro-coupon à trois mois de la courbe des emprunts d'État notés AAA de la zone euro (EMEBGC3M) en fréquence mensuelle.
+\end{itemize}
+
+Le tableau~\ref{tab:codes} récapitule les séries de spreads, leur code Datastream et leur première date de cotation.
+
+\begin{table}[H]
+\centering\small
+\caption{Séries de spreads CDS utilisées (codes Datastream).}
+\label{tab:codes}
+\begin{tabular}{llll}
+\toprule
+Groupe & Pays & Code & Début de cotation \\
+\midrule
+Cœur & France & FRG5EAC & 21/12/2007 \\
+ & Allemagne & DEG5EAC & 21/12/2007 \\
+Périphérie & Italie & ITG5EAC & 14/12/2007 \\
+ & Irlande & IEG5EAC & 08/10/2008 \\
+ & Chypre & CYG5EAC & 14/12/2007 \\
+ & Portugal & PTG5EAC & 12/02/2008 \\
+ & Espagne & ESG5EAC & 14/12/2007 \\
+ & Grèce (hors portefeuilles) & GRG5EAC & 14/12/2007 \\
+CESEE & Bulgarie & BGV5EAC & 29/02/2008 \\
+ & Croatie & HRG5EAC & 29/02/2008 \\
+ & République tchèque & CZG5EAC & 29/02/2008 \\
+ & Hongrie & HUG5EAC & 14/12/2007 \\
+ & Pologne & PLG5EAC & 29/02/2008 \\
+ & Roumanie & ROV5EAC & 29/02/2008 \\
+ & Slovaquie & SKV5EAC & 08/10/2008 \\
+ & Slovénie & SIG5EAC & 14/12/2007 \\
+Baltes & Estonie & EEG5EAC & 08/10/2008 \\
+ & Lettonie & LVG5EAC & 08/10/2008 \\
+ & Lituanie & LTG5EAC & 29/02/2008 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les dates de début de cotation expliquent le choix de la période commune par l'article: l'Irlande, la Slovaquie, l'Estonie et la Lettonie ne cotent qu'à partir du 8 octobre 2008.
+
+\subsection{Construction de l'échantillon}
+
+\paragraph{Période commune.} Les analyses en portefeuille portent sur la période du 8 octobre 2008 au 18 mars 2016, pendant laquelle les 18 pays retenus cotent. Elle comprend 1\,943 jours ouvrés, soit 1\,942 rendements calculés par l'équation~\eqref{eq:rendement}. Ce nombre correspond exactement à la fenêtre initiale de 500 jours et aux 1\,442 jours de test de l'article, ce qui confirme que l'article travaille sur le calendrier des jours ouvrés de Datastream, jours fériés compris.
+
+\paragraph{Échantillons pays par pays.} Pour les tests de ruptures pays par pays, l'échantillon de chaque pays est celui des Tableaux 3 à 5 de l'article: de la première date de son premier régime à la dernière date de son dernier régime, bornée par nos données. Celles-ci s'arrêtent au 4 avril 2016 au lieu du 15 avril pour les pays du CESEE et les pays baltes. Ce choix importe pour la Lituanie, que Datastream cote depuis le 29 février 2008 mais que l'article ne retient qu'à partir du 8 octobre 2008. Pour la Grèce, l'échantillon s'arrête au 22 février 2012: au-delà, Datastream répète indéfiniment la dernière cotation (14\,904\,pb).
+
+\paragraph{Cotations figées.} Lorsqu'un contrat n'est pas coté un jour donné, Datastream reporte la dernière valeur connue, ce qui produit un rendement exactement nul. L'article ne mentionne pas ce phénomène. Ces séries sont conservées telles quelles pour rester fidèle à l'article; l'ampleur du phénomène et ses conséquences sont examinées au chapitre~\ref{ch:resultats}.
+
+\paragraph{Benchmark.} L'article utilise l'indice S\&P/ISDA Eurozone Developed Nation Sovereign CDS, que nos données ne contiennent pas. Il est remplacé par l'indice \emph{DS Europe Sovereign 5Y CDS}, dont le rendement est défini comme celui des pays: $100\ln(I_t/I_{t-1})$, où $I_t$ est le niveau de l'indice. C'est la seule différence de données entre l'article et ce Travail.
+
+\paragraph{Taux sans risque.} Le taux AAA à trois mois est observé en fin de mois et exprimé en pourcentage annuel ($y_t$). Pour chaque jour, on retient le dernier taux connu, puis on le convertit en taux quotidien par $r^f_t = 100\big[(1+y_t/100)^{1/252}-1\big]$. Le taux devient négatif à partir d'août 2014. Sur la période de test, le rendement annualisé du placement sans risque vaut 0,12\,\%, proche de la valeur de 0\,\% indiquée par l'article.
+
+% ----------------------------------------------------------------
+\section{Tests de ruptures}
+\label{sec:met-ruptures}
+
+\subsection{Test de Bai--Perron pays par pays}
+
+Pour chaque pays, on estime le modèle~\eqref{eq:bp} sur le niveau du spread. Soit $y_1,\dots,y_T$ la série et $\SSR(i,j)$ la somme des carrés des résidus d'un modèle à moyenne constante sur le segment $\{i,\dots,j\}$:
+\[
+  \SSR(i,j) = \sum_{t=i}^{j} y_t^2 - \frac{1}{j-i+1}\Big(\sum_{t=i}^{j} y_t\Big)^2 .
+\]
+Grâce aux sommes cumulées de $y$ et de $y^2$, la matrice de tous les $\SSR(i,j)$ se calcule en $O(T^2)$ opérations. Notons $V_r(j)$ la plus petite somme des carrés des résidus atteignable en découpant $\{1,\dots,j\}$ en $r+1$ segments de longueur au moins $h$. La récurrence de programmation dynamique s'écrit
+\[
+  V_0(j) = \SSR(1,j), \qquad V_r(j) = \min_{k \in [rh,\, j-h]} \big\{ V_{r-1}(k) + \SSR(k+1,j) \big\},
+\]
+et la partition optimale en $m+1$ régimes s'obtient en remontant les arguments minimisants depuis $V_m(T)$. La longueur minimale d'un régime est $h=\lfloor 0{,}15\,T\rfloor$, valeur par défaut de la fonction \texttt{breakpoints} du logiciel R utilisé par les auteurs. Le nombre de ruptures $m\in\{0,\dots,5\}$, limité à cinq comme dans l'article, minimise le critère
+\[
+  \text{BIC}(m) = T\ln\!\big(V_m(T)/T\big) + (2m+2)\ln T ,
+\]
+où $2m+2$ compte les $m+1$ moyennes, les $m$ dates et la variance. L'intervalle de confiance à 95\,\% de chaque date suit \citet{Bai1997}: pour un saut de moyenne $\delta$ et une variance résiduelle $\sigma^2$, sa demi-largeur vaut $11{,}03\,\sigma^2/\delta^2$ observations, où 11,03 est le quantile à 97,5\,\% de la distribution limite de la date estimée.
+
+\subsection{Test de Qu--Perron des ruptures communes}
+
+On considère le système de $k=10$ équations formé par les pays du cœur, de la périphérie (hors Grèce) et des pays baltes, avec la constante et le VSTOXX comme régresseurs communs:
+\[
+  s_{i,t} = a_{i,j} + b_{i,j}\,\text{VSTOXX}_t + u_{i,t}, \qquad i=1,\dots,10,\quad T_{j-1}<t\le T_j .
+\]
+Pour un segment $\{i,\dots,j\}$, on estime les coefficients par moindres carrés, équation par équation, et la matrice de covariance des résidus $\hat\Sigma_{ij}$ par maximum de vraisemblance. Le coût du segment est $(j-i+1)\ln\det\hat\Sigma_{ij}$, qui est, à une constante près, l'opposé de la log-vraisemblance gaussienne concentrée. La même récurrence de programmation dynamique fournit les ruptures communes. Comme l'article, on impose $m=2$, et l'on rapporte le nombre de ruptures choisi par le BIC à titre de diagnostic. Le test est appliqué aux niveaux et aux rendements de spread.
+
+Les intervalles de confiance sont obtenus par inversion du rapport de vraisemblance \citep{Hansen2000,EoMorley2015}, et non par la distribution asymptotique de \citet{QuPerron2007} utilisée par l'article. L'intervalle contient toutes les dates candidates $\tau$ pour lesquelles la statistique $\text{LR}(\tau) = \text{coût}(\tau) - \min_\tau \text{coût}(\tau)$ reste inférieure à la valeur critique $-2\ln(1-\sqrt{0{,}95}) \approx 7{,}35$.
+
+% ----------------------------------------------------------------
+\section{Modèles d'optimisation}
+\label{sec:met-modeles}
+
+Les trois stratégies de l'article sont trois variantes du programme~\eqref{eq:lp-cours}. Elles diffèrent par la possibilité de vendre de la protection et par la contrainte de budget.
+
+\subsection{Notations communes}
+
+Le tableau~\ref{tab:notations} définit les paramètres et les variables communs aux trois programmes.
+
+\begin{table}[H]
+\centering\small
+\caption{Paramètres et variables des programmes (\ref{eq:L}), (\ref{eq:LS}) et (\ref{eq:NZ}).}
+\label{tab:notations}
+\begin{tabular}{lp{11.4cm}}
+\toprule
+Symbole & Signification \\
+\midrule
+\multicolumn{2}{l}{\emph{Données}} \\
+$n$ & nombre de CDS souverains du portefeuille (18 pour «\,Tous\,», moins pour un groupe) \\
+$S$ & nombre de scénarios: 500 dans la gestion active; nombre de jours de la période pour les frontières \\
+$R\in\R^{S\times n}$ & matrice des scénarios; $R_{si}$ est le rendement de spread (\%) du pays $i$ le jour $s$ \\
+$r_s\in\R^n$ & vecteur des rendements des $n$ pays le jour $s$ (transposée de la ligne $s$ de $R$) \\
+$\alpha$ & niveau de confiance de la CVaR: $\alpha=0{,}95$ \\
+$\mu\in\R^n$ & rendements moyens sur les scénarios: $\mu=\frac1S\sum_{s=1}^S r_s$ \\
+$\bar\mu$ & rendement espéré minimal exigé (cible) \\
+$e_n,\ e_S$ & vecteurs de 1, de dimension $n$ et $S$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Variables de décision}} \\
+$x^+\in\R^n$ & positions longues: montants de protection \emph{achetée} sur chaque pays \\
+$x^-\in\R^n$ & positions courtes: montants de protection \emph{vendue} sur chaque pays \\
+$x=x^+-x^-$ & exposition nette (pour la stratégie L, $x^-=0$ et $x=x^+$) \\
+$\gamma\in\R$ & seuil de perte; à l'optimum, VaR empirique du portefeuille \\
+$u\in\R^S$ & $u_s$: dépassement de la perte du jour $s$ au-delà de $\gamma$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Grandeurs dérivées}} \\
+$L_s=-r_s^\top x$ & perte du portefeuille le jour $s$ \\
+$\mu^\top x$ & rendement espéré du portefeuille \\
+Valeur optimale & CVaR empirique à 95\,\% du portefeuille optimal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les allocations sont exprimées en fraction d'une dotation unitaire: $x_i^+=0{,}2$ signifie que 20\,\% de la dotation sert à acheter de la protection sur le pays $i$.
+
+\subsection{Stratégie L: positions longues}
+
+L'investisseur ne fait qu'acheter de la protection et répartit toute sa dotation entre les pays:
+\begin{equation}
+\begin{aligned}
+  \min_{x\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.c.}\quad & u_s \ge -r_s^\top x - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x \ge \bar\mu, \\
+  & e_n^\top x = 1, \qquad x \ge 0 .
+\end{aligned}
+\label{eq:L}
+\end{equation}
+La contrainte $e_n^\top x=1$ impose l'investissement de toute la dotation, et $x\ge0$ interdit la vente de protection. Ce programme est exactement le programme~\eqref{eq:lp-cours}, avec $H=R$ et $w=x$.
+
+\subsection{Stratégie LS: positions longues et courtes non couvertes}
+
+Le spéculateur peut aussi vendre de la protection. Les positions longues et courtes sont des variables distinctes:
+\begin{equation}
+\begin{aligned}
+  \min_{x^+,\,x^-\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.c.}\quad & u_s \ge -r_s^\top x^+ + r_s^\top x^- - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x^+ - \mu^\top x^- \ge \bar\mu, \\
+  & e_n^\top (x^+ - x^-) = 1, \\
+  & 0 \le x^+_i \le 1, \quad 0 \le x^-_i \le 1, && i=1,\dots,n .
+\end{aligned}
+\label{eq:LS}
+\end{equation}
+La perte du jour $s$ est $-r_s^\top(x^+-x^-)$: une position courte gagne quand le spread baisse. La contrainte de budget porte sur l'exposition nette, qui doit valoir la dotation. Les bornes $x_i^\pm\le1$ limitent chaque position individuelle à la dotation. En revanche, la \emph{somme} des positions courtes n'est pas bornée: la stratégie peut vendre de la protection sur plusieurs pays pour financer des achats de protection supérieurs à la dotation.
+
+\subsection{Stratégie NZ: positions couvertes}
+
+Le teneur de marché vend autant de protection qu'il en achète. Sa dotation sert de collatéral:
+\begin{equation}
+\begin{aligned}
+  \min_{x^+,\,x^-\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.c.}\quad & u_s \ge -r_s^\top x^+ + r_s^\top x^- - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x^+ - \mu^\top x^- \ge \bar\mu, \\
+  & e_n^\top x^+ = 1, \qquad e_n^\top x^- = 1, \\
+  & 0 \le x^+_i \le 1, \quad 0 \le x^-_i \le 1, && i=1,\dots,n .
+\end{aligned}
+\label{eq:NZ}
+\end{equation}
+Les deux contraintes de budget imposent que la somme des positions longues et la somme des positions courtes valent chacune la dotation. L'exposition nette totale est donc nulle, d'où l'appellation «\,net zéro\,». Le portefeuille $x^+=x^-$, qui achète et vend la même protection sur le même pays, est admissible: sa perte est nulle dans tous les scénarios, et sa CVaR aussi. C'est la «\,position de risque nul\,» mentionnée par l'article.
+
+\subsection{Frontière efficiente}
+
+Pour chaque stratégie et chaque ensemble de scénarios, on calcule:
+\begin{enumerate}
+  \item le portefeuille de CVaR minimale, solution du programme sans la contrainte de rendement; son rendement espéré est noté $R_{min}$;
+  \item le portefeuille de rendement espéré maximal, solution de $\max\mu^\top x$ sur l'ensemble admissible; son rendement est noté $R_{max}$. Lorsque plusieurs portefeuilles atteignent ce maximum, on retient celui de CVaR minimale;
+  \item 23 portefeuilles intermédiaires, obtenus en résolvant le programme avec $\bar\mu$ équiréparti entre $R_{min}$ et $R_{max}$.
+\end{enumerate}
+Chaque frontière compte ainsi 25 points. Tous les programmes sont résolus par l'algorithme HiGHS \citep{HiGHS2018}, accessible par la fonction \texttt{linprog} de la bibliothèque SciPy.
+
+\subsection{Coûts de transaction}
+
+Les coûts proportionnels sont fixés à $c=0{,}5\,\%$ du montant échangé. Les jambes longue et courte sont traitées séparément, puisque acheter et vendre de la protection sur un même pays correspond à deux contrats distincts. Le volume échangé lors du passage des positions $(x^+_{t-1},x^-_{t-1})$ aux positions $(x^+_t,x^-_t)$ vaut
+\[
+  \mathcal V_t = \sum_{i=1}^n \big|x^+_{i,t} - x^+_{i,t-1}\big| + \sum_{i=1}^n \big|x^-_{i,t} - x^-_{i,t-1}\big| ,
+\]
+et le coût correspondant est $100\,c\,\mathcal V_t$ points de pourcentage de la dotation. L'article n'indique pas si ce coût est intégré au programme d'optimisation ou seulement déduit du rendement réalisé. La réplication le déduit du rendement réalisé (\emph{ex post}). Les programmes (\ref{eq:L}) à (\ref{eq:NZ}) sont donc résolus tels qu'ils sont écrits. La version qui intègre le coût au programme est étudiée au chapitre~\ref{ch:prolongements}.
+
+% ----------------------------------------------------------------
+\section{Protocole de gestion active}
+\label{sec:met-backtest}
+
+Le protocole reproduit la section 5 de l'article. Les jours de la période commune sont numérotés de 1 à 1\,942. Pour $k=0,\dots,1\,441$:
+\begin{enumerate}
+  \item la matrice de scénarios $R_k$ est formée des rendements des jours $k+1$ à $k+500$ (fenêtre glissante de 500 jours);
+  \item on calcule $R_{min}$ et $R_{max}$ sur la frontière de $R_k$, puis les deux cibles intermédiaires $R_{mid}=\frac12(R_{min}+R_{max})$ et $R_{up}=\frac12(R_{mid}+R_{max})$;
+  \item pour chacune des quatre cibles, on retient le portefeuille de CVaR minimale sous la contrainte $\mu^\top x\ge$ cible (pour $R_{min}$, sans contrainte de rendement);
+  \item on enregistre le rendement réalisé le jour $k+501$, net des coûts: $r^p_{k+501} = x_k^\top r_{k+501} - 100\,c\,\mathcal V_k$;
+  \item la richesse évolue selon $W_{k+1} = W_k\,(1+r^p_{k+501}/100)$, avec $W_0=100$.
+\end{enumerate}
+Le premier rendement réalisé est celui du 9 septembre 2010 et le dernier celui du 18 mars 2016. Le portefeuille initial est vide, de sorte que la première allocation supporte un coût de constitution. Pour le rééquilibrage hebdomadaire, les étapes 2 et 3 ne sont exécutées qu'un jour sur cinq; les autres jours, les positions sont conservées et aucun coût n'est payé. Dans les tableaux, la cible $R_{up}$ est notée «\,Rup\,»; l'article la note $\tfrac12(R_{mid}+R_{max})$.
+
+% ----------------------------------------------------------------
+\section{Mesures de performance}
+\label{sec:met-perf}
+
+On ne retient que les mesures utilisées dans les résultats. Soit $r^p_t$ le rendement quotidien (en \%) d'une stratégie sur les $N=1\,442$ jours de test, $r^f_t$ le taux sans risque quotidien, $e_t=r^p_t-r^f_t$ l'excès de rendement, $\bar e$ sa moyenne et $\hat\sigma(e)$ son écart-type empirique (estimateur en $N-1$).
+
+\begin{itemize}
+  \item \textbf{Rendement annualisé}: $\big(W_N/W_0\big)^{252/N}-1$, où $W_N$ est la richesse finale. Il mesure le taux de croissance annuel moyen de la richesse.
+  \item \textbf{Ratio de Sharpe} \citep{Sharpe1994}: $\text{SR}=\sqrt{252}\;\bar e/\hat\sigma(e)$. Le facteur $\sqrt{252}$ annualise le ratio quotidien.
+  \item \textbf{Ratio de Ziemba} \citep{Ziemba2005}: \[\text{DSR}=\sqrt{252}\;\frac{\bar e}{\sqrt2\,\sigma_-},\qquad \sigma_-^2=\frac{1}{N-1}\sum_{t=1}^N \min(e_t,0)^2 .\]
+  \item \textbf{Nombre d'actifs détenus}: nombre de pays dont la position brute $x^+_i+x^-_i$ dépasse $10^{-4}$.
+  \item \textbf{Coefficient de Gini des positions}: pour les $n_h$ positions détenues $a_i=x^+_i+x^-_i$, de moyenne $\bar a$, $G=\sum_{i}\sum_{j}|a_i-a_j|\,/\,(2n_h^2\bar a)$. Il vaut 0 si toutes les positions sont égales et augmente avec la concentration du portefeuille.
+\end{itemize}

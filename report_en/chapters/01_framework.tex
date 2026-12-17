@@ -1,0 +1,292 @@
+% ================================================================ CHAPTER 2: CONCEPTUAL FRAMEWORK
+\chapter{Conceptual framework and literature review}
+\label{ch:cadre}
+
+This chapter gathers the notions needed to read the article and to replicate it. It first presents the instrument under study, the sovereign CDS (section~\ref{sec:cds}), then risk measurement (section~\ref{sec:risque}), mean--risk analysis (section~\ref{sec:mr}), the modelling of regime changes (section~\ref{sec:ruptures}) and performance evaluation (section~\ref{sec:perf}). The last section positions the article in the literature (section~\ref{sec:litt}).
+
+% ----------------------------------------------------------------
+\section{Sovereign CDS}
+\label{sec:cds}
+
+\subsection{Definition and mechanism}
+
+\begin{definition}[Sovereign CDS]
+A sovereign \emph{credit default swap} is a bilateral contract in which a \emph{protection buyer} pays a periodic premium to a \emph{protection seller}, in exchange for the seller's commitment to compensate the buyer if a \emph{credit event} (payment default, restructuring, moratorium) affects the reference sovereign during the life of the contract.
+\end{definition}
+
+The annual premium, expressed in basis points (bp) of the insured notional, is called the \emph{spread} and denoted $s$. A spread of 100\,bp means that the buyer pays 1\,\% of notional each year to be covered. If a credit event occurs, the seller pays the buyer the difference between the face value of the reference debt and its recovery value. Denoting by $R$ the recovery rate, i.e.\ the fraction of notional recovered after default, the payment is therefore $(1-R)$ per unit of notional.
+
+\subsection{The spread as the price of default risk}
+\label{sec:triangle}
+
+The spread can be interpreted as the market price of perceived default risk. This interpretation is justified in a simple model, under the following assumptions:
+\begin{enumerate}[label=(A\arabic*)]
+  \item the default time $\tau$ of the sovereign follows an exponential distribution with parameter $\lambda>0$: $\Pr(\tau>t)=e^{-\lambda t}$. The parameter $\lambda$, called the \emph{default intensity}, is the instantaneous probability of default per unit of time, given that default has not yet occurred;
+  \item the risk-free interest rate $r$ is constant;
+  \item the recovery rate $R\in[0,1)$ is constant and known;
+  \item the premium is paid continuously until maturity $T$, or until default if it occurs earlier.
+\end{enumerate}
+
+\paragraph{Premium leg.} The buyer pays the premium $s$ per unit of time as long as the sovereign has not defaulted. The present value of these payments is
+\[
+  V_{\text{premium}} = s\int_0^T e^{-rt}\,\Pr(\tau>t)\,dt = s\int_0^T e^{-(r+\lambda)t}\,dt = s\,A(T),
+  \qquad A(T)=\frac{1-e^{-(r+\lambda)T}}{r+\lambda}.
+\]
+The factor $A(T)$ is the risky present value of a continuous payment of one unit per year. It is commonly called the RPV01 when expressed per basis point.
+
+\paragraph{Protection leg.} The seller pays $(1-R)$ at the default date if default occurs before $T$. Since the density of $\tau$ is $\lambda e^{-\lambda t}$, the present value of this commitment is
+\[
+  V_{\text{protection}} = (1-R)\int_0^T e^{-rt}\,\lambda e^{-\lambda t}\,dt = (1-R)\,\lambda\,A(T).
+\]
+
+\paragraph{Equilibrium spread.} At inception the contract is fair: both legs have the same value. The equality $s\,A(T) = (1-R)\,\lambda\,A(T)$ gives, since $A(T)>0$,
+\begin{equation}
+  s = \lambda\,(1-R).
+  \label{eq:triangle}
+\end{equation}
+Under assumptions (A1)--(A4), this relation, known as the \emph{credit triangle}, is exact. In practice, premiums are paid quarterly and the default intensity varies with the horizon, so the relation only holds approximately. It nevertheless shows that the spread is proportional to the probability of default per unit of time and to the loss given default. With $R=40\,\%$, a spread of 300\,bp thus corresponds to a default intensity of about $0.03/0.6 = 5\,\%$ per year. A rise in the spread reflects a deterioration in perceived risk.
+
+\subsection{Uses and market participants}
+
+\citet{CLZ2018} distinguish three uses, which underpin the three strategies modelled in the article:
+\begin{itemize}
+  \item \textbf{hedging}: a holder of sovereign bonds buys protection against the default of the issuer;
+  \item \textbf{speculation}: an investor takes a ``naked'' position, without holding the underlying bond, to bet on a deterioration (buying protection) or an improvement (selling protection) in credit quality;
+  \item \textbf{intermediation}: a market maker buys and sells protection and seeks to remain hedged overall.
+\end{itemize}
+
+The market developed after ISDA standardised the contracts in 1998--1999. Naked positions were banned by the German regulator in May 2010, then by the European Union from November 2012, except when they hedge a \emph{portfolio} of securities highly correlated with the debt of the reference sovereign. This regulatory exception provides an institutional basis for the portfolio approach developed in the article.
+
+\subsection{Long position, short position and return measurement}
+\label{sec:rendement-cds}
+
+The convention of the article, adopted in this report, is as follows: a \emph{long} position corresponds to \emph{buying} protection, a \emph{short} position to \emph{selling} it. The protection buyer gains when the spread rises, since the contract held, entered at a lower spread, is then worth more. The article measures the daily return of a long position on the CDS of country $i$ by the log change in the spread:
+\begin{equation}
+  r_{i,t} = 100 \times \ln\!\left(\frac{s_{i,t}}{s_{i,t-1}}\right) \qquad (\text{in }\%),
+  \label{eq:rendement}
+\end{equation}
+where $s_{i,t}$ is the five-year spread of country $i$ on day $t$. This measure is an approximation. From section~\ref{sec:triangle}, the value of a long position with notional $N$ changes by approximately $N\,A(T)\,(s_t-s_{t-1})$, i.e.\ in proportion to the \emph{absolute} change in the spread. Measure~\eqref{eq:rendement} also ignores the premium paid and the payment in case of default. It should therefore be read as an index of relative spread changes, not as a return on invested capital.
+
+% ----------------------------------------------------------------
+\section{Risk measurement}
+\label{sec:risque}
+
+\subsection{Dispersion and risk}
+
+\emph{Dispersion measures}, which quantify uncertainty in both directions (standard deviation, mean absolute deviation), must be distinguished from \emph{risk measures}, which only concern losses. The standard deviation penalises a gain and a loss of the same size equally. It is therefore only an approximation of risk, acceptable when the return distribution is symmetric and close to normal.
+
+Throughout this section, $L$ denotes a random \emph{loss} (a positive value is a loss, a negative value a gain), integrable ($\E|L|<\infty$), with distribution function $F_L(\ell)=\Pr(L\le \ell)$. The confidence level is denoted $\alpha\in(0,1)$; the article and this report use $\alpha=0.95$.
+
+\subsection{Value-at-Risk}
+
+\begin{definition}[Value-at-Risk]
+The Value-at-Risk at level $\alpha$ is the $\alpha$-quantile of the loss distribution:
+\[
+  \VaR_\alpha(L) = \inf\{\, \ell \in \R : F_L(\ell) \ge \alpha \,\}.
+\]
+\end{definition}
+
+The 95\,\% VaR is the loss exceeded only 5\,\% of the time. It is intuitive and enshrined in regulation, but it has two major flaws. It says nothing about the size of losses beyond the threshold. It is not sub-additive: the VaR of a portfolio can exceed the sum of the VaRs of its components, which contradicts the very intuition of diversification.
+
+\subsection{Conditional Value-at-Risk}
+
+\begin{definition}[CVaR]
+The Conditional Value-at-Risk at level $\alpha$ is the average of the VaRs at levels above $\alpha$:
+\[
+  \CVaR_\alpha(L) = \frac{1}{1-\alpha}\int_\alpha^1 \VaR_u(L)\,du .
+\]
+\end{definition}
+
+The 95\,\% CVaR is thus the average loss in the worst 5\,\% of cases. It satisfies the four \emph{coherence} axioms of \citet{Artzner1999}: monotonicity, sub-additivity, positive homogeneity and translation invariance. It is also consistent with second-order stochastic dominance: if all risk-averse investors prefer $X$ to $Y$, then the CVaR of $X$ is lower than that of $Y$. The following result makes its optimisation possible.
+
+\begin{theorem}[Minimisation formula, \citealp{RU2000,RU2002}]
+\label{th:ru}
+Let $L$ be an integrable loss with continuous distribution function $F_L$. For $\gamma\in\R$, define the auxiliary function
+\[
+  \Phi_\alpha(\gamma) = \gamma + \frac{1}{1-\alpha}\,\E\big[\max(L-\gamma,0)\big].
+\]
+Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $\Phi_\alpha$ is finite and convex on $\R$;
+  \item $\Phi_\alpha$ attains its minimum at $\gamma^\ast = \VaR_\alpha(L)$;
+  \item the value of this minimum is the CVaR: $\displaystyle \min_{\gamma\in\R}\Phi_\alpha(\gamma) = \CVaR_\alpha(L) = \E\big[L \mid L > \VaR_\alpha(L)\big]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $(y)_+=\max(y,0)$ and $G(\gamma)=\E[(L-\gamma)_+]$, so that $\Phi_\alpha(\gamma)=\gamma+G(\gamma)/(1-\alpha)$.
+
+\emph{(i) Finiteness.} For all $\gamma$, $0\le (L-\gamma)_+ \le |L|+|\gamma|$. Since $\E|L|<\infty$, $G(\gamma)$ is finite, and so is $\Phi_\alpha(\gamma)$.
+
+\emph{(i) Convexity.} For each realisation $\ell$ of $L$, the function $\gamma\mapsto(\ell-\gamma)_+=\max(\ell-\gamma,0)$ is the maximum of two affine functions of $\gamma$; it is therefore convex. For $\gamma_1,\gamma_2\in\R$ and $\theta\in[0,1]$, we have, for each realisation,
+\[
+  \big(\ell-\theta\gamma_1-(1-\theta)\gamma_2\big)_+ \le \theta(\ell-\gamma_1)_+ + (1-\theta)(\ell-\gamma_2)_+ .
+\]
+Since expectation is linear and monotone, this inequality is preserved by taking expectations: $G(\theta\gamma_1+(1-\theta)\gamma_2)\le\theta G(\gamma_1)+(1-\theta)G(\gamma_2)$. Hence $G$ is convex. $\Phi_\alpha$ is the sum of the linear function $\gamma\mapsto\gamma$ and of $G/(1-\alpha)$, with $1-\alpha>0$; it is therefore convex.
+
+\emph{(ii) Minimum.} For a non-negative variable $Y$, $\E[Y]=\int_0^\infty\Pr(Y>v)\,dv$. Applied to $Y=(L-\gamma)_+$, this formula gives, after the change of variable $t=\gamma+v$,
+\[
+  G(\gamma) = \int_0^\infty \Pr(L>\gamma+v)\,dv = \int_\gamma^{\infty}\big(1-F_L(t)\big)\,dt .
+\]
+Since $F_L$ is continuous, $G$ is differentiable and $G'(\gamma) = -\big(1-F_L(\gamma)\big)$. Consequently,
+\[
+  \Phi_\alpha'(\gamma) = 1 - \frac{1-F_L(\gamma)}{1-\alpha} = \frac{F_L(\gamma)-\alpha}{1-\alpha}.
+\]
+This derivative is negative as long as $F_L(\gamma)<\alpha$ and positive as soon as $F_L(\gamma)>\alpha$: $\Phi_\alpha$ decreases then increases. It vanishes when $F_L(\gamma)=\alpha$, i.e.\ at $\gamma^\ast=\VaR_\alpha(L)$, since $F_L$ is continuous. As $\Phi_\alpha$ is convex, this stationary point is a global minimum.
+
+\emph{(iii) Value of the minimum.} At $\gamma^\ast$, $\Pr(L>\gamma^\ast)=1-F_L(\gamma^\ast)=1-\alpha$. Hence
+\[
+  \Phi_\alpha(\gamma^\ast) = \gamma^\ast + \frac{\E\big[(L-\gamma^\ast)\mathbf 1_{\{L>\gamma^\ast\}}\big]}{1-\alpha}
+  = \gamma^\ast + \frac{\E\big[L\,\mathbf 1_{\{L>\gamma^\ast\}}\big]}{1-\alpha} - \gamma^\ast\,\frac{\Pr(L>\gamma^\ast)}{1-\alpha}
+  = \frac{\E\big[L\,\mathbf 1_{\{L>\gamma^\ast\}}\big]}{\Pr(L>\gamma^\ast)} ,
+\]
+which is the conditional expectation $\E[L\mid L>\VaR_\alpha(L)]$. Finally, writing $L=F_L^{-1}(U)$ with $U$ uniform on $[0,1]$, we obtain $\E[L\,\mathbf 1_{\{L>\gamma^\ast\}}] = \int_\alpha^1 F_L^{-1}(u)\,du = \int_\alpha^1\VaR_u(L)\,du$. The minimum therefore coincides with the definition of the CVaR.
+\end{proof}
+
+\begin{remark}
+\citet{RU2002} establish the same result without the continuity assumption. The set of minimisers is then the interval $[\VaR_\alpha(L),\,\VaR^+_\alpha(L)]$, where $\VaR^+_\alpha$ is the upper quantile. The minimum value is still the CVaR. This general case covers the empirical distribution of a sample, which is what is used in practice.
+\end{remark}
+
+For a portfolio, the loss depends on the allocations. Let $r\in\R^n$ be the random vector of returns of the $n$ assets and $x\in\R^n$ the vector of allocations; the portfolio loss is $L(x)=-r^\top x$.
+
+\begin{proposition}[Convexity in the portfolio]
+\label{prop:convexe}
+The function $\Phi_\alpha(x,\gamma)=\gamma+\frac{1}{1-\alpha}\E\big[(-r^\top x-\gamma)_+\big]$ is jointly convex in $(x,\gamma)$. The function $x\mapsto\CVaR_\alpha(-r^\top x)$ is convex, and
+\[
+  \min_{x\in\mathcal X}\CVaR_\alpha(-r^\top x) = \min_{x\in\mathcal X,\ \gamma\in\R}\Phi_\alpha(x,\gamma)
+\]
+for any convex set $\mathcal X$ of admissible portfolios.
+\end{proposition}
+
+\begin{proof}
+For each realisation of $r$, the map $(x,\gamma)\mapsto -r^\top x-\gamma$ is affine; its maximum with 0 is therefore convex in $(x,\gamma)$. The same inequality as in the proof of the theorem, taken in expectation, gives the joint convexity of $\Phi_\alpha$. By theorem~\ref{th:ru}, $\CVaR_\alpha(-r^\top x)=\min_\gamma\Phi_\alpha(x,\gamma)$. Partial minimisation of a jointly convex function with respect to one of its variables yields a convex function of the remaining variables, hence the convexity of the CVaR in $x$. Finally, minimising first in $\gamma$ and then in $x$ amounts to minimising jointly in $(x,\gamma)$.
+\end{proof}
+
+Proposition~\ref{prop:convexe} justifies the whole approach of the article. Minimising the CVaR of a portfolio amounts to minimising a convex function of $(x,\gamma)$. The problem therefore has no spurious local minimum, and the VaR of the optimal portfolio is obtained at the same time, as the optimal value of $\gamma$. When the expectation is replaced by an average over scenarios, this convex problem becomes a \emph{linear programme} (section~\ref{sec:mcvar}).
+
+\subsection{Empirical estimation}
+
+In practice, one has a sample of $S$ losses $L_1,\dots,L_S$, sorted in increasing order $L_{(1)}\le\dots\le L_{(S)}$. The historical VaR is $L_{(\lceil \alpha S\rceil)}$. The historical CVaR is obtained by applying theorem~\ref{th:ru} to the empirical distribution, which assigns probability $1/S$ to each observation:
+\[
+  \widehat{\CVaR}_\alpha = \min_{\gamma\in\R}\Big\{\gamma + \frac{1}{S(1-\alpha)}\sum_{s=1}^S (L_s-\gamma)_+\Big\},
+\]
+the minimum being attained at $\gamma=L_{(\lceil\alpha S\rceil)}$. The historical method assumes that the past is representative of the future and that observations are independent and identically distributed. It is imprecise at high confidence levels: with $S=500$ scenarios and $\alpha=0.95$, the CVaR rests on the 25 worst observations only.
+
+% ----------------------------------------------------------------
+\section{Mean--risk analysis}
+\label{sec:mr}
+
+\subsection{The mean--variance model and its limits}
+
+Consider $n$ risky assets, with the following notation:
+\begin{itemize}
+  \item $w=(w_1,\dots,w_n)^\top\in\R^n$ is the vector of portfolio \emph{weights}: $w_i$ is the fraction of wealth invested in asset $i$;
+  \item $\mu=(\mu_1,\dots,\mu_n)^\top$ is the vector of expected returns, $\mu_i=\E[r_i]$;
+  \item $\Sigma\in\R^{n\times n}$ is the covariance matrix of returns, with generic term $\Sigma_{ij}=\mathrm{Cov}(r_i,r_j)$. It is symmetric and positive semi-definite, and $w^\top\Sigma w$ is the variance of the portfolio return;
+  \item $R^\ast$ is the minimum expected return required by the investor;
+  \item $e=(1,\dots,1)^\top\in\R^n$ is the vector whose components all equal 1, so that $e^\top w=\sum_{i=1}^n w_i$;
+  \item the inequality $w\ge0$ is understood component-wise.
+\end{itemize}
+
+The model of \citet{Markowitz1952} selects, among portfolios with expected return at least $R^\ast$, the one with minimum variance:
+\[
+  \min_{w\in\R^n}\ w^\top\Sigma w \quad\text{s.t.}\quad w^\top\mu \ge R^\ast,\qquad e^\top w = 1,\qquad w\ge 0 .
+\]
+The constraint $e^\top w=1$ requires all wealth to be invested, and $w\ge0$ forbids short sales. This model is optimal for an investor with quadratic utility, or when returns follow a multivariate normal distribution. When distributions are skewed and fat-tailed, the variance does not capture the risk of extreme losses, which leads to replacing it with a tail risk measure.
+
+\subsection{The mean--CVaR model}
+\label{sec:mcvar}
+
+Mean--risk analysis replaces the variance with a genuine risk measure. With the CVaR, the theoretical problem reads $\min_{w}\CVaR_\alpha(-r^\top w)$ under the same constraints. Proposition~\ref{prop:convexe} allows it to be replaced by the joint minimisation of $\Phi_\alpha(w,\gamma)$. Two steps remain to obtain a linear programme.
+
+\paragraph{Step 1: discretisation.} The distribution of $r$ is replaced by $S$ equiprobable scenarios. In the historical method, these are the last $S$ observed return vectors, stored in a matrix $H\in\R^{S\times n}$ whose row $s$, denoted $h_s^\top$, contains the returns of the $n$ assets on day $s$. The expectation becomes an average:
+\[
+  \Phi_\alpha(w,\gamma) \approx \gamma + \frac{1}{S(1-\alpha)}\sum_{s=1}^S\big(-h_s^\top w-\gamma\big)_+ .
+\]
+
+\paragraph{Step 2: linearisation.} Each term $(-h_s^\top w-\gamma)_+$ is replaced by an auxiliary variable $u_s$ subject to the two linear constraints $u_s\ge -h_s^\top w-\gamma$ and $u_s\ge0$. Since $u_s$ appears in the objective with a positive coefficient and the objective is minimised, each $u_s$ takes at the optimum the smallest admissible value, namely exactly $\max(-h_s^\top w-\gamma,0)$. The reformulation is therefore exact.
+
+\paragraph{The linear programme.} This yields the following programme, which corresponds to problem (8) of the \emph{Optimal portfolios 2} session of the course \citep{Kouaissah2026}:
+\begin{equation}
+\begin{aligned}
+  \min_{w\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\sum_{s=1}^S u_s \\
+  \text{s.t.}\quad & u_s \ge -h_s^\top w - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top w \ge R^\ast, \\
+  & e^\top w = 1, \qquad w \ge 0 .
+\end{aligned}
+\label{eq:lp-cours}
+\end{equation}
+
+\begin{table}[H]
+\centering\small
+\caption{Parameters and variables of programme~\eqref{eq:lp-cours}.}
+\label{tab:param-lp}
+\begin{tabular}{lp{11.2cm}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\multicolumn{2}{l}{\emph{Data}} \\
+$n$ & number of assets (here, sovereign CDS) \\
+$S$ & number of scenarios (here, 500 trading days) \\
+$H\in\R^{S\times n}$ & scenario matrix; $H_{si}$ is the return of asset $i$ in scenario $s$ \\
+$h_s\in\R^n$ & vector of the returns of the $n$ assets in scenario $s$ (transpose of row $s$ of $H$) \\
+$\alpha\in(0,1)$ & confidence level of the CVaR (here 0.95) \\
+$\mu\in\R^n$ & mean asset returns over the scenarios: $\mu=\frac1S\sum_{s=1}^S h_s$ \\
+$R^\ast$ & minimum required expected return \\
+$e\in\R^n$ & vector of ones, used in the budget constraint \\
+\midrule
+\multicolumn{2}{l}{\emph{Decision variables}} \\
+$w\in\R^n$ & portfolio weights \\
+$\gamma\in\R$ & loss threshold; at the optimum, empirical VaR of the optimal portfolio \\
+$u_s\ge0$ & excess of the scenario-$s$ loss over $\gamma$: $u_s=\max(-h_s^\top w-\gamma,0)$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Interpretation}} \\
+$-h_s^\top w$ & portfolio loss in scenario $s$ \\
+Objective & at the optimum, empirical CVaR of the optimal portfolio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The programme has $n+S+1$ variables and $2S+2$ constraints, in addition to the sign constraints on $w$. With $n=18$ and $S=500$, it is solved in a fraction of a second. By varying $R^\ast$ between the return of the minimum-CVaR portfolio (programme without the return constraint) and the maximum attainable expected return, one traces the \emph{mean--CVaR efficient frontier}. Chapter~\ref{ch:methodo} adapts this programme to the three strategies of the article.
+
+% ----------------------------------------------------------------
+\section{Structural breaks and regimes}
+\label{sec:ruptures}
+
+\subsection{The multiple-break model}
+
+A time series undergoes a \emph{regime change} when the parameters of its data-generating process change at certain dates. In its simplest form, adopted by the article, the spread level fluctuates around a piecewise-constant mean:
+\begin{equation}
+  s_t = c_j + u_t, \qquad T_{j-1} < t \le T_j, \quad j=1,\dots,m+1,
+  \label{eq:bp}
+\end{equation}
+where $c_j$ is the mean of regime $j$, $u_t$ a zero-mean error term, $m$ the number of breaks, and $T_0=0$, $T_{m+1}=T$. The break dates $(T_1,\dots,T_m)$ are unknown.
+
+\subsection{The Bai--Perron estimator}
+
+\citet{BaiPerron1998} estimate the break dates by least squares. For each admissible partition, the sum of squared residuals (SSR) of model~\eqref{eq:bp} is computed, and the partition that minimises it is retained. The number of partitions grows like $T^m$, but \citet{BaiPerron2003} show that the problem can be solved exactly by \emph{dynamic programming} in $O(T^2)$ operations. Bellman's principle applies: the best partition of $\{1,\dots,t\}$ into $r+1$ segments is obtained by extending the best partition of $\{1,\dots,k\}$ into $r$ segments with the segment $\{k+1,\dots,t\}$. Each regime must contain at least a fraction $\varepsilon$ of the sample (15\,\% by default). The number of breaks is chosen by an information criterion (BIC). \citet{Bai1997} provides the asymptotic confidence interval of each date.
+
+\subsection{The multivariate extension of Qu and Perron}
+
+\citet{QuPerron2007} extend the procedure to a system of $k$ equations with \emph{common} breaks:
+\[
+  y_{i,t} = x_t^\top\beta_{i,j} + u_{i,t}, \qquad i=1,\dots,k,\quad T_{j-1}<t\le T_j ,
+\]
+where $x_t$ contains the common regressors and $\beta_{i,j}$ the coefficients of equation $i$ in regime $j$. Estimation maximises a Gaussian quasi-likelihood that allows a residual covariance matrix $\Sigma_j$ specific to each regime. Up to a constant, this amounts to minimising $\sum_j (T_j-T_{j-1})\,\ln\det\hat\Sigma_j$. Dynamic programming applies in the same way.
+
+% ----------------------------------------------------------------
+\section{Performance evaluation}
+\label{sec:perf}
+
+\paragraph{Sharpe ratio.} The \emph{Sharpe ratio} \citep{Sharpe1994} divides the average excess return over the risk-free rate by the standard deviation of that excess. It measures the reward per unit of dispersion. Its limitation is that of the standard deviation: it penalises gains as much as losses.
+
+\paragraph{Ziemba ratio.} The \emph{symmetric downside-risk Sharpe ratio} of \citet{Ziemba2005} replaces the standard deviation by $\sqrt2$ times the semi-deviation of negative excess returns. It penalises losses only. The factor $\sqrt2$ makes it equal to the Sharpe ratio when the distribution is symmetric, so that a Ziemba ratio above the Sharpe ratio signals a distribution whose losses are less dispersed than its gains. The article uses both ratios, defined precisely in chapter~\ref{ch:methodo}.
+
+\paragraph{VaR backtesting.} A risk model announces a VaR every day. \emph{Backtesting} checks that this announced risk matches the risk actually incurred, by counting the days on which the realised loss exceeds the announced VaR. With a 95\,\% VaR, these exceedances should account for 5\,\% of days. The unconditional coverage test of \citet{Kupiec1995} formalises this check. It is used in chapter~\ref{ch:prolongements}.
+
+% ----------------------------------------------------------------
+\section{Positioning of the article}
+\label{sec:litt}
+
+The literature on sovereign CDS, surveyed by \citet{Augustin2014}, is organised around three themes: the determinants of spreads, price discovery between the bond and derivative markets, and contagion effects. A recurrent finding, established in particular by \citet{Longstaff2011}, is the importance of global factors in the variation of sovereign spreads. The idiosyncratic share nevertheless remains significant, between 4\,\% and 43\,\% of the variance depending on the country and horizon. Portfolio studies are rare: \citet{Giesecke2014} approach CDS portfolios through goal programming, from the angle of trading constraints. The article by \citet{CLZ2018} fills this gap. It transposes the CVaR optimisation of \citet{RU2000} to sovereign CDS, it accounts for the regime changes documented for corporate CDS by \citet{AlexanderKaeck2008} and \citet{ContKan2011}, and it evaluates diversification both statically and under active management.

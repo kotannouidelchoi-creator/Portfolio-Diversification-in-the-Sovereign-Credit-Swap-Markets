@@ -1,0 +1,82 @@
+% ================================================================ APPENDICES
+\chapter{Additional tables}
+\label{an:tableaux}
+
+This appendix gathers the detailed tables summarised in chapters~\ref{ch:resultats} and~\ref{ch:prolongements}.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Moments of returns by common regime: replication and article (Tables 6 and 7). Mean, standard deviation, maximum and minimum in \% per day.}
+\label{tab:an-moments}
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.88\textheight}\tabfile{tab67_moments_common_regimes}\end{adjustbox}
+\end{table}
+
+\begingroup\small
+\tabfile{tab_bp_dates}
+\endgroup
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Bai--Perron breaks by country and average width of the 95\,\% confidence intervals of \citet{Bai1997}.}
+\label{tab:an-bpci}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_bai_perron_breaks}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Moments of returns in each country's own regimes (equivalent of Tables 3 to 5 of the article).}
+\label{tab:an-345}
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.9\textheight}\tabfile{tab345_moments_country_regimes}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{End points of all efficient frontiers: CVaR and expected return at $R_{min}$ and $R_{max}$, average number of assets.}
+\label{tab:an-front}
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.88\textheight}\tabfile{tab_frontier_endpoints}\end{adjustbox}
+\end{table}
+
+% ----------------------------------------------------------------
+\chapter{Preliminary validation of the code on simulated data}
+\label{an:simulation}
+
+Before the Datastream data were received, the code was developed and validated on simulated data. Daily spreads for the 18 countries were generated over the common period with the following features:
+\begin{itemize}
+  \item three regimes delimited by the dates of the article (25/11/2010 and 25/02/2013), which are therefore the \emph{true} breaks of the simulation;
+  \item in each regime, Johnson SU marginal distributions fitted to the skewness and kurtosis of Tables 6 and 7, with mean and standard deviation equal to the published values;
+  \item a two-factor Gaussian copula dependence, one factor common and correlated with the shocks of a simulated VSTOXX, the other regional.
+\end{itemize}
+
+This exercise served to check the correctness of the algorithms. It also produced a methodological result, used in section~\ref{sec:res-qp}. Table~\ref{tab:sim} gives the common breaks estimated on these data.
+
+\begin{table}[H]
+\centering\small
+\caption{Qu--Perron test on simulated data whose true breaks are known (25/11/2010 and 25/02/2013).}
+\label{tab:sim}
+\begin{tabular}{lllll}
+\toprule
+Variable tested & Break 1 & 95\,\% CI & Break 2 & 95\,\% CI \\
+\midrule
+Returns & 29/11/2010 & [29/11/2010, 01/12/2010] & 21/02/2013 & [14/02/2013, 25/02/2013] \\
+Levels & 15/04/2011 & [14/04/2011, 15/04/2011] & 11/06/2013 & [07/06/2013, 12/06/2013] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On returns, the test recovers the true breaks within a few days, and the BIC selects two breaks. On levels, it places them five and three months away from the true dates, with confidence intervals of a few days that exclude the true dates, and the BIC selects the maximum number of breaks. Likewise, the country-level Bai--Perron test applied to levels found country-specific breaks, 35 to 342 days away from the true common break of 2010, although all countries changed regime on the same day. These results illustrate the phenomenon of spurious breaks in persistent series \citep{Nunes1995}.
+
+On simulated data, the active strategies lost money even before costs, because the simulated returns had no day-to-day predictive power. The cross-sectional correlation between the mean of a 500-day window and that of the next 20 days was $-0.04$ there, against $+0.05$ on the real data. The performance before costs of the strategies on real data therefore stems from a persistence of real spreads that the simulation did not reproduce.
+
+% ----------------------------------------------------------------
+\chapter{User guide for the code}
+\label{an:code}
+
+The entire code fits in a single Jupyter notebook, \texttt{code/Replication\_CDS.ipynb}, in which every line is commented; the file \texttt{code/Replication\_CDS.py} is its export as a Python script. The notebook is organised in sections: imports (0), parameters (1), values published by the article (2), data loading (3), Bai--Perron and Qu--Perron tests (4), L, LS and NZ linear programmes (5), active management (6), performance measures and VaR backtesting (7), figures (8), chaining of the steps (9), execution (10) and display of every table and figure of this document, in order (11). Code comments are written in French.
+
+\begin{enumerate}
+  \item Install the libraries: \texttt{pip install numpy pandas scipy matplotlib openpyxl jinja2}.
+  \item Keep the structure of the delivered folder: the notebook in \texttt{code/}, the Datastream exports \texttt{Idelchoi\_CDS.xlsx} and \texttt{Idelchoi\_benchmark.xlsx} in \texttt{data/}.
+  \item Run all cells. With \texttt{CACHED = True} (section 10), the long computations already done are reused and everything is regenerated in about one minute; with \texttt{CACHED = False}, everything is recomputed (about 45 minutes). Outputs are produced in French (\texttt{outputs/tables/}, \texttt{outputs/figures/}) and in English (\texttt{outputs/tables\_en/}, \texttt{outputs/figures\_en/}).
+  \item Recompile this document with two passes of \texttt{pdflatex report.tex} to include the regenerated tables and figures.
+  \item The parameters (period, $\alpha$, costs, window, maximum number of breaks) are set in section 1.
+\end{enumerate}

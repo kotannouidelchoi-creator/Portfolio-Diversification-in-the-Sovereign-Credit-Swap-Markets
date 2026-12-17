@@ -1,0 +1,292 @@
+% ================================================================ CHAPITRE 2 : CADRE CONCEPTUEL
+\chapter{Cadre conceptuel et revue de la littérature}
+\label{ch:cadre}
+
+Ce chapitre rassemble les notions nécessaires à la lecture de l'article et à sa réplication. Il présente d'abord l'instrument étudié, le CDS souverain (section~\ref{sec:cds}), puis la mesure du risque (section~\ref{sec:risque}), l'analyse moyenne--risque (section~\ref{sec:mr}), la modélisation des changements de régime (section~\ref{sec:ruptures}) et l'évaluation de la performance (section~\ref{sec:perf}). La dernière section situe l'article dans la littérature (section~\ref{sec:litt}).
+
+% ----------------------------------------------------------------
+\section{Les CDS souverains}
+\label{sec:cds}
+
+\subsection{Définition et mécanisme}
+
+\begin{definition}[CDS souverain]
+Un \emph{credit default swap} souverain est un contrat bilatéral par lequel un \emph{acheteur de protection} verse périodiquement une prime à un \emph{vendeur de protection}, en échange de l'engagement de ce dernier d'indemniser l'acheteur si un \emph{événement de crédit} (défaut de paiement, restructuration, moratoire) affecte l'État de référence pendant la durée du contrat.
+\end{definition}
+
+La prime annuelle, exprimée en points de base (pb) du montant notionnel assuré, est appelée \emph{spread} et notée $s$. Un spread de 100\,pb signifie que l'acheteur paie chaque année 1\,\% du nominal pour être couvert. Si un événement de crédit survient, le vendeur verse à l'acheteur la différence entre la valeur nominale de la dette de référence et sa valeur de recouvrement. En notant $R$ le taux de recouvrement, c'est-à-dire la fraction du nominal récupérée après le défaut, l'indemnité vaut donc $(1-R)$ par unité de nominal.
+
+\subsection{Le spread comme prix du risque de défaut}
+\label{sec:triangle}
+
+Le spread s'interprète comme le prix de marché du risque de défaut perçu. Cette interprétation se justifie dans un modèle simple, sous les hypothèses suivantes:
+\begin{enumerate}[label=(H\arabic*)]
+  \item la date de défaut $\tau$ de l'État suit une loi exponentielle de paramètre $\lambda>0$: $\Pr(\tau>t)=e^{-\lambda t}$. Le paramètre $\lambda$, appelé \emph{intensité de défaut}, est la probabilité instantanée de défaut par unité de temps, sachant que le défaut n'a pas encore eu lieu;
+  \item le taux d'intérêt sans risque $r$ est constant;
+  \item le taux de recouvrement $R\in[0,1)$ est constant et connu;
+  \item la prime est versée en continu jusqu'à l'échéance $T$ ou jusqu'au défaut s'il survient avant.
+\end{enumerate}
+
+\paragraph{Jambe de prime.} L'acheteur verse la prime $s$ par unité de temps tant que l'État n'a pas fait défaut. La valeur actuelle de ces versements est
+\[
+  V_{\text{prime}} = s\int_0^T e^{-rt}\,\Pr(\tau>t)\,dt = s\int_0^T e^{-(r+\lambda)t}\,dt = s\,A(T),
+  \qquad A(T)=\frac{1-e^{-(r+\lambda)T}}{r+\lambda}.
+\]
+Le facteur $A(T)$ est la valeur actuelle, risquée, d'un versement continu d'une unité par an. On l'appelle couramment RPV01 lorsqu'il est exprimé pour un point de base.
+
+\paragraph{Jambe de protection.} Le vendeur verse $(1-R)$ à la date du défaut si celui-ci survient avant $T$. La densité de $\tau$ étant $\lambda e^{-\lambda t}$, la valeur actuelle de cet engagement est
+\[
+  V_{\text{protection}} = (1-R)\int_0^T e^{-rt}\,\lambda e^{-\lambda t}\,dt = (1-R)\,\lambda\,A(T).
+\]
+
+\paragraph{Spread d'équilibre.} À la signature, le contrat est équitable: les deux jambes ont la même valeur. L'égalité $s\,A(T) = (1-R)\,\lambda\,A(T)$ donne, puisque $A(T)>0$,
+\begin{equation}
+  s = \lambda\,(1-R).
+  \label{eq:triangle}
+\end{equation}
+Sous les hypothèses (H1)--(H4), cette relation, dite \emph{triangle du crédit}, est exacte. En pratique, les primes sont versées trimestriellement et l'intensité de défaut varie avec l'horizon, si bien que la relation ne vaut qu'approximativement. Elle montre néanmoins que le spread est proportionnel à la probabilité de défaut par unité de temps et à la perte en cas de défaut. Avec $R=40\,\%$, un spread de 300\,pb correspond ainsi à une intensité de défaut d'environ $0{,}03/0{,}6 = 5\,\%$ par an. Une hausse du spread traduit une dégradation du risque perçu.
+
+\subsection{Usages et acteurs}
+
+\citet{CLZ2018} distinguent trois usages, qui fondent les trois stratégies modélisées par l'article:
+\begin{itemize}
+  \item la \textbf{couverture}: un détenteur d'obligations souveraines achète de la protection pour se prémunir contre le défaut de l'émetteur;
+  \item la \textbf{spéculation}: un investisseur prend une position «\,nue\,», sans détenir l'obligation sous-jacente, pour parier sur la détérioration (achat de protection) ou l'amélioration (vente de protection) de la qualité de crédit;
+  \item l'\textbf{intermédiation}: un teneur de marché achète et vend de la protection et cherche à rester globalement couvert.
+\end{itemize}
+
+Le marché s'est développé après la standardisation des contrats par l'ISDA en 1998--1999. Les positions nues ont été interdites par le régulateur allemand en mai 2010, puis par l'Union européenne à partir de novembre 2012, sauf lorsqu'elles couvrent un \emph{portefeuille} de titres fortement corrélés à la dette de l'État de référence. Cette exception réglementaire donne un fondement institutionnel à l'approche en portefeuille développée par l'article.
+
+\subsection{Position longue, position courte et mesure du rendement}
+\label{sec:rendement-cds}
+
+La convention de l'article, reprise dans ce Travail, est la suivante: une position \emph{longue} correspond à l'\emph{achat} de protection, une position \emph{courte} à sa \emph{vente}. L'acheteur de protection s'enrichit lorsque le spread augmente, puisque le contrat qu'il détient, conclu à un spread plus faible, vaut alors davantage. L'article mesure le rendement journalier d'une position longue sur le CDS du pays $i$ par la variation logarithmique du spread:
+\begin{equation}
+  r_{i,t} = 100 \times \ln\!\left(\frac{s_{i,t}}{s_{i,t-1}}\right) \qquad (\text{en }\%),
+  \label{eq:rendement}
+\end{equation}
+où $s_{i,t}$ est le spread à cinq ans du pays $i$ le jour $t$. Cette mesure est une approximation. D'après la section~\ref{sec:triangle}, la valeur d'une position longue de nominal $N$ varie d'environ $N\,A(T)\,(s_t-s_{t-1})$, soit proportionnellement à la variation \emph{absolue} du spread. La mesure~\eqref{eq:rendement} ignore en outre la prime versée et l'indemnité en cas de défaut. Elle doit donc être lue comme un indice de variation relative des spreads, et non comme un rendement sur capital investi.
+
+% ----------------------------------------------------------------
+\section{La mesure du risque}
+\label{sec:risque}
+
+\subsection{Dispersion et risque}
+
+Il faut distinguer les \emph{mesures de dispersion}, qui quantifient l'incertitude dans les deux directions (écart-type, écart absolu moyen), des \emph{mesures de risque}, qui ne s'intéressent qu'aux pertes. L'écart-type pénalise de la même façon un gain et une perte de même ampleur. Il n'est donc qu'une approximation du risque, acceptable lorsque la distribution des rendements est symétrique et proche de la loi normale.
+
+Dans toute cette section, $L$ désigne une \emph{perte} aléatoire (une perte positive est une perte, une perte négative un gain), intégrable ($\E|L|<\infty$), de fonction de répartition $F_L(\ell)=\Pr(L\le \ell)$. Le niveau de confiance est noté $\alpha\in(0,1)$; l'article et ce Travail retiennent $\alpha=0{,}95$.
+
+\subsection{La Value-at-Risk}
+
+\begin{definition}[Value-at-Risk]
+La Value-at-Risk de niveau $\alpha$ est le quantile d'ordre $\alpha$ de la distribution des pertes:
+\[
+  \VaR_\alpha(L) = \inf\{\, \ell \in \R : F_L(\ell) \ge \alpha \,\}.
+\]
+\end{definition}
+
+La VaR à 95\,\% est la perte qui n'est dépassée que 5\,\% du temps. Elle est intuitive et réglementairement consacrée, mais elle présente deux défauts majeurs. Elle ne dit rien de l'ampleur des pertes au-delà du seuil. Elle n'est pas sous-additive: la VaR d'un portefeuille peut dépasser la somme des VaR de ses composantes, ce qui contredit l'intuition même de la diversification.
+
+\subsection{La Conditional Value-at-Risk}
+
+\begin{definition}[CVaR]
+La Conditional Value-at-Risk de niveau $\alpha$ est la moyenne des VaR de niveau supérieur à $\alpha$:
+\[
+  \CVaR_\alpha(L) = \frac{1}{1-\alpha}\int_\alpha^1 \VaR_u(L)\,du .
+\]
+\end{definition}
+
+La CVaR à 95\,\% est donc la perte moyenne des 5\,\% pires situations. Elle satisfait les quatre axiomes de \emph{cohérence} d'\citet{Artzner1999}: monotonie, sous-additivité, homogénéité positive et invariance par translation. Elle est aussi compatible avec la dominance stochastique d'ordre 2: si tous les investisseurs averses au risque préfèrent $X$ à $Y$, alors la CVaR de $X$ est inférieure à celle de $Y$. Le résultat suivant rend son optimisation possible.
+
+\begin{theoreme}[Formule de minimisation, \citealp{RU2000,RU2002}]
+\label{th:ru}
+Soit $L$ une perte intégrable dont la fonction de répartition $F_L$ est continue. Pour $\gamma\in\R$, on définit la fonction auxiliaire
+\[
+  \Phi_\alpha(\gamma) = \gamma + \frac{1}{1-\alpha}\,\E\big[\max(L-\gamma,0)\big].
+\]
+Alors:
+\begin{enumerate}[label=(\roman*)]
+  \item $\Phi_\alpha$ est finie et convexe sur $\R$;
+  \item $\Phi_\alpha$ atteint son minimum en $\gamma^\ast = \VaR_\alpha(L)$;
+  \item la valeur de ce minimum est la CVaR: $\displaystyle \min_{\gamma\in\R}\Phi_\alpha(\gamma) = \CVaR_\alpha(L) = \E\big[L \mid L > \VaR_\alpha(L)\big]$.
+\end{enumerate}
+\end{theoreme}
+
+\begin{proof}
+On note $(y)_+=\max(y,0)$ et $G(\gamma)=\E[(L-\gamma)_+]$, de sorte que $\Phi_\alpha(\gamma)=\gamma+G(\gamma)/(1-\alpha)$.
+
+\emph{(i) Finitude.} Pour tout $\gamma$, $0\le (L-\gamma)_+ \le |L|+|\gamma|$. Comme $\E|L|<\infty$, $G(\gamma)$ est finie, donc $\Phi_\alpha(\gamma)$ aussi.
+
+\emph{(i) Convexité.} Pour chaque réalisation $\ell$ de $L$, la fonction $\gamma\mapsto(\ell-\gamma)_+=\max(\ell-\gamma,0)$ est le maximum de deux fonctions affines de $\gamma$; elle est donc convexe. Pour $\gamma_1,\gamma_2\in\R$ et $\theta\in[0,1]$, on a alors, pour chaque réalisation,
+\[
+  \big(\ell-\theta\gamma_1-(1-\theta)\gamma_2\big)_+ \le \theta(\ell-\gamma_1)_+ + (1-\theta)(\ell-\gamma_2)_+ .
+\]
+L'espérance étant linéaire et croissante, cette inégalité se conserve en prenant l'espérance: $G(\theta\gamma_1+(1-\theta)\gamma_2)\le\theta G(\gamma_1)+(1-\theta)G(\gamma_2)$. La fonction $G$ est donc convexe. $\Phi_\alpha$ est la somme de la fonction linéaire $\gamma\mapsto\gamma$ et de $G/(1-\alpha)$, avec $1-\alpha>0$; elle est donc convexe.
+
+\emph{(ii) Minimum.} Pour une variable positive $Y$, $\E[Y]=\int_0^\infty\Pr(Y>v)\,dv$. Appliquée à $Y=(L-\gamma)_+$, cette formule donne, après le changement de variable $t=\gamma+v$,
+\[
+  G(\gamma) = \int_0^\infty \Pr(L>\gamma+v)\,dv = \int_\gamma^{\infty}\big(1-F_L(t)\big)\,dt .
+\]
+$F_L$ étant continue, $G$ est dérivable et $G'(\gamma) = -\big(1-F_L(\gamma)\big)$. Par conséquent,
+\[
+  \Phi_\alpha'(\gamma) = 1 - \frac{1-F_L(\gamma)}{1-\alpha} = \frac{F_L(\gamma)-\alpha}{1-\alpha}.
+\]
+Cette dérivée est négative tant que $F_L(\gamma)<\alpha$ et positive dès que $F_L(\gamma)>\alpha$: $\Phi_\alpha$ décroît puis croît. Elle est nulle lorsque $F_L(\gamma)=\alpha$, c'est-à-dire en $\gamma^\ast=\VaR_\alpha(L)$, puisque $F_L$ est continue. $\Phi_\alpha$ étant convexe, ce point stationnaire est un minimum global.
+
+\emph{(iii) Valeur du minimum.} En $\gamma^\ast$, on a $\Pr(L>\gamma^\ast)=1-F_L(\gamma^\ast)=1-\alpha$. Donc
+\[
+  \Phi_\alpha(\gamma^\ast) = \gamma^\ast + \frac{\E\big[(L-\gamma^\ast)\mathbf 1_{\{L>\gamma^\ast\}}\big]}{1-\alpha}
+  = \gamma^\ast + \frac{\E\big[L\,\mathbf 1_{\{L>\gamma^\ast\}}\big]}{1-\alpha} - \gamma^\ast\,\frac{\Pr(L>\gamma^\ast)}{1-\alpha}
+  = \frac{\E\big[L\,\mathbf 1_{\{L>\gamma^\ast\}}\big]}{\Pr(L>\gamma^\ast)} ,
+\]
+qui est l'espérance conditionnelle $\E[L\mid L>\VaR_\alpha(L)]$. Enfin, en posant $L=F_L^{-1}(U)$ avec $U$ uniforme sur $[0,1]$, on obtient $\E[L\,\mathbf 1_{\{L>\gamma^\ast\}}] = \int_\alpha^1 F_L^{-1}(u)\,du = \int_\alpha^1\VaR_u(L)\,du$. Le minimum coïncide donc avec la définition de la CVaR.
+\end{proof}
+
+\begin{remarque}
+\citet{RU2002} établissent le même résultat sans hypothèse de continuité. L'ensemble des minimiseurs est alors l'intervalle $[\VaR_\alpha(L),\,\VaR^+_\alpha(L)]$, où $\VaR^+_\alpha$ est le quantile supérieur. La valeur minimale reste la CVaR. Ce cas général couvre la distribution empirique d'un échantillon, utilisée en pratique.
+\end{remarque}
+
+Pour un portefeuille, la perte dépend des allocations. Soit $r\in\R^n$ le vecteur aléatoire des rendements des $n$ actifs et $x\in\R^n$ le vecteur des allocations; la perte du portefeuille est $L(x)=-r^\top x$.
+
+\begin{proposition}[Convexité en portefeuille]
+\label{prop:convexe}
+La fonction $\Phi_\alpha(x,\gamma)=\gamma+\frac{1}{1-\alpha}\E\big[(-r^\top x-\gamma)_+\big]$ est conjointement convexe en $(x,\gamma)$. La fonction $x\mapsto\CVaR_\alpha(-r^\top x)$ est convexe, et
+\[
+  \min_{x\in\mathcal X}\CVaR_\alpha(-r^\top x) = \min_{x\in\mathcal X,\ \gamma\in\R}\Phi_\alpha(x,\gamma)
+\]
+pour tout ensemble convexe $\mathcal X$ de portefeuilles admissibles.
+\end{proposition}
+
+\begin{proof}
+Pour chaque réalisation de $r$, l'application $(x,\gamma)\mapsto -r^\top x-\gamma$ est affine; son maximum avec 0 est donc convexe en $(x,\gamma)$. La même inégalité que dans la preuve du théorème, prise en espérance, donne la convexité conjointe de $\Phi_\alpha$. D'après le théorème~\ref{th:ru}, $\CVaR_\alpha(-r^\top x)=\min_\gamma\Phi_\alpha(x,\gamma)$. La minimisation partielle d'une fonction conjointement convexe par rapport à l'une de ses variables produit une fonction convexe des variables restantes, d'où la convexité de la CVaR en $x$. Enfin, minimiser d'abord en $\gamma$ puis en $x$ revient à minimiser conjointement en $(x,\gamma)$.
+\end{proof}
+
+La proposition~\ref{prop:convexe} justifie toute la démarche de l'article. Minimiser la CVaR d'un portefeuille revient à minimiser une fonction convexe de $(x,\gamma)$. Le problème n'a donc pas de minimum local parasite, et la VaR du portefeuille optimal est obtenue en même temps que lui, comme valeur optimale de $\gamma$. Lorsque l'espérance est remplacée par une moyenne sur des scénarios, ce problème convexe devient un \emph{programme linéaire} (section~\ref{sec:mcvar}).
+
+\subsection{Estimation empirique}
+
+On dispose en pratique d'un échantillon de $S$ pertes $L_1,\dots,L_S$, rangées par ordre croissant $L_{(1)}\le\dots\le L_{(S)}$. La VaR historique est $L_{(\lceil \alpha S\rceil)}$. La CVaR historique s'obtient en appliquant le théorème~\ref{th:ru} à la distribution empirique, qui affecte la probabilité $1/S$ à chaque observation:
+\[
+  \widehat{\CVaR}_\alpha = \min_{\gamma\in\R}\Big\{\gamma + \frac{1}{S(1-\alpha)}\sum_{s=1}^S (L_s-\gamma)_+\Big\},
+\]
+le minimum étant atteint en $\gamma=L_{(\lceil\alpha S\rceil)}$. La méthode historique suppose que le passé est représentatif de l'avenir et que les observations sont indépendantes et identiquement distribuées. Elle est peu précise aux niveaux de confiance élevés: avec $S=500$ scénarios et $\alpha=0{,}95$, la CVaR ne repose que sur les 25 pires observations.
+
+% ----------------------------------------------------------------
+\section{L'analyse moyenne--risque}
+\label{sec:mr}
+
+\subsection{Le modèle moyenne--variance et ses limites}
+
+On considère $n$ actifs risqués. Les notations sont les suivantes:
+\begin{itemize}
+  \item $w=(w_1,\dots,w_n)^\top\in\R^n$ est le vecteur des \emph{poids} du portefeuille: $w_i$ est la fraction de la richesse investie dans l'actif $i$;
+  \item $\mu=(\mu_1,\dots,\mu_n)^\top$ est le vecteur des rendements espérés, $\mu_i=\E[r_i]$;
+  \item $\Sigma\in\R^{n\times n}$ est la matrice de covariance des rendements, de terme général $\Sigma_{ij}=\mathrm{Cov}(r_i,r_j)$. Elle est symétrique et semi-définie positive, et $w^\top\Sigma w$ est la variance du rendement du portefeuille;
+  \item $R^\ast$ est le rendement espéré minimal exigé par l'investisseur;
+  \item $e=(1,\dots,1)^\top\in\R^n$ est le vecteur dont toutes les composantes valent 1, de sorte que $e^\top w=\sum_{i=1}^n w_i$;
+  \item l'inégalité $w\ge0$ s'entend composante par composante.
+\end{itemize}
+
+Le modèle de \citet{Markowitz1952} sélectionne, parmi les portefeuilles d'espérance au moins égale à $R^\ast$, celui de variance minimale:
+\[
+  \min_{w\in\R^n}\ w^\top\Sigma w \quad\text{s.c.}\quad w^\top\mu \ge R^\ast,\qquad e^\top w = 1,\qquad w\ge 0 .
+\]
+La contrainte $e^\top w=1$ impose que toute la richesse soit investie, et $w\ge0$ interdit les ventes à découvert. Ce modèle est optimal pour un investisseur dont l'utilité est quadratique, ou lorsque les rendements suivent une loi normale multivariée. Lorsque les distributions sont asymétriques et à queues épaisses, la variance ne capte pas le risque de pertes extrêmes, ce qui conduit à lui substituer une mesure de risque de queue.
+
+\subsection{Le modèle moyenne--CVaR}
+\label{sec:mcvar}
+
+L'analyse moyenne--risque remplace la variance par une véritable mesure de risque. Avec la CVaR, le problème théorique s'écrit $\min_{w}\CVaR_\alpha(-r^\top w)$ sous les mêmes contraintes. La proposition~\ref{prop:convexe} permet de le remplacer par la minimisation conjointe de $\Phi_\alpha(w,\gamma)$. Il reste deux étapes pour aboutir à un programme linéaire.
+
+\paragraph{Étape 1: discrétisation.} La loi de $r$ est remplacée par $S$ scénarios équiprobables. Dans la méthode historique, ce sont les $S$ derniers vecteurs de rendements observés, rangés dans une matrice $H\in\R^{S\times n}$ dont la ligne $s$, notée $h_s^\top$, contient les rendements des $n$ actifs le jour $s$. L'espérance devient une moyenne:
+\[
+  \Phi_\alpha(w,\gamma) \approx \gamma + \frac{1}{S(1-\alpha)}\sum_{s=1}^S\big(-h_s^\top w-\gamma\big)_+ .
+\]
+
+\paragraph{Étape 2: linéarisation.} Chaque terme $(-h_s^\top w-\gamma)_+$ est remplacé par une variable auxiliaire $u_s$ soumise aux deux contraintes linéaires $u_s\ge -h_s^\top w-\gamma$ et $u_s\ge0$. Comme $u_s$ figure dans l'objectif avec un coefficient positif et que l'on minimise, chaque $u_s$ prend à l'optimum la plus petite valeur admissible, c'est-à-dire exactement $\max(-h_s^\top w-\gamma,0)$. La reformulation est donc exacte.
+
+\paragraph{Le programme linéaire.} On obtient le programme suivant, qui correspond au problème (8) de la séance \emph{Optimal portfolios 2} du cours \citep{Kouaissah2026}:
+\begin{equation}
+\begin{aligned}
+  \min_{w\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\sum_{s=1}^S u_s \\
+  \text{s.c.}\quad & u_s \ge -h_s^\top w - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top w \ge R^\ast, \\
+  & e^\top w = 1, \qquad w \ge 0 .
+\end{aligned}
+\label{eq:lp-cours}
+\end{equation}
+
+\begin{table}[H]
+\centering\small
+\caption{Paramètres et variables du programme~\eqref{eq:lp-cours}.}
+\label{tab:param-lp}
+\begin{tabular}{lp{11.2cm}}
+\toprule
+Symbole & Signification \\
+\midrule
+\multicolumn{2}{l}{\emph{Données}} \\
+$n$ & nombre d'actifs (ici, de CDS souverains) \\
+$S$ & nombre de scénarios (ici, 500 jours de bourse) \\
+$H\in\R^{S\times n}$ & matrice des scénarios; $H_{si}$ est le rendement de l'actif $i$ dans le scénario $s$ \\
+$h_s\in\R^n$ & vecteur des rendements des $n$ actifs dans le scénario $s$ (transposée de la ligne $s$ de $H$) \\
+$\alpha\in(0,1)$ & niveau de confiance de la CVaR (ici 0,95) \\
+$\mu\in\R^n$ & rendements moyens des actifs sur les scénarios: $\mu=\frac1S\sum_{s=1}^S h_s$ \\
+$R^\ast$ & rendement espéré minimal exigé \\
+$e\in\R^n$ & vecteur de 1, utilisé pour la contrainte de budget \\
+\midrule
+\multicolumn{2}{l}{\emph{Variables de décision}} \\
+$w\in\R^n$ & poids du portefeuille \\
+$\gamma\in\R$ & seuil de perte; à l'optimum, VaR empirique du portefeuille optimal \\
+$u_s\ge0$ & dépassement de la perte du scénario $s$ au-delà de $\gamma$: $u_s=\max(-h_s^\top w-\gamma,0)$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Interprétation}} \\
+$-h_s^\top w$ & perte du portefeuille dans le scénario $s$ \\
+Objectif & à l'optimum, CVaR empirique du portefeuille optimal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le programme compte $n+S+1$ variables et $2S+2$ contraintes, en plus des contraintes de signe sur $w$. Avec $n=18$ et $S=500$, il est résolu en une fraction de seconde. En faisant varier $R^\ast$ entre le rendement du portefeuille de CVaR minimale (programme sans contrainte de rendement) et le rendement espéré maximal atteignable, on trace la \emph{frontière efficiente moyenne--CVaR}. Le chapitre~\ref{ch:methodo} adapte ce programme aux trois stratégies de l'article.
+
+% ----------------------------------------------------------------
+\section{Ruptures structurelles et régimes}
+\label{sec:ruptures}
+
+\subsection{Le modèle à ruptures multiples}
+
+Une série temporelle connaît un \emph{changement de régime} lorsque les paramètres de son processus générateur changent à certaines dates. Dans sa forme la plus simple, retenue par l'article, le niveau du spread fluctue autour d'une moyenne constante par morceaux:
+\begin{equation}
+  s_t = c_j + u_t, \qquad T_{j-1} < t \le T_j, \quad j=1,\dots,m+1,
+  \label{eq:bp}
+\end{equation}
+où $c_j$ est la moyenne du régime $j$, $u_t$ un terme d'erreur de moyenne nulle, $m$ le nombre de ruptures, et $T_0=0$, $T_{m+1}=T$. Les dates de rupture $(T_1,\dots,T_m)$ sont inconnues.
+
+\subsection{L'estimateur de Bai et Perron}
+
+\citet{BaiPerron1998} estiment les dates de rupture par moindres carrés. Pour chaque partition admissible, on calcule la somme des carrés des résidus (SCR) du modèle~\eqref{eq:bp}, et l'on retient la partition qui la minimise. Le nombre de partitions croît comme $T^m$, mais \citet{BaiPerron2003} montrent que le problème se résout exactement par \emph{programmation dynamique} en $O(T^2)$ opérations. Le principe de Bellman s'applique: la meilleure partition en $r+1$ segments de $\{1,\dots,t\}$ s'obtient en prolongeant la meilleure partition en $r$ segments de $\{1,\dots,k\}$ par le segment $\{k+1,\dots,t\}$. Chaque régime doit contenir au moins une fraction $\varepsilon$ de l'échantillon (15\,\% par défaut). Le nombre de ruptures est choisi par un critère d'information (BIC). \citet{Bai1997} fournit l'intervalle de confiance asymptotique de chaque date.
+
+\subsection{L'extension multivariée de Qu et Perron}
+
+\citet{QuPerron2007} étendent la procédure à un système de $k$ équations dont les ruptures sont \emph{communes}:
+\[
+  y_{i,t} = x_t^\top\beta_{i,j} + u_{i,t}, \qquad i=1,\dots,k,\quad T_{j-1}<t\le T_j ,
+\]
+où $x_t$ contient les régresseurs communs et $\beta_{i,j}$ les coefficients de l'équation $i$ dans le régime $j$. L'estimation maximise une quasi-vraisemblance gaussienne qui autorise une matrice de covariance des résidus $\Sigma_j$ propre à chaque régime. À un terme constant près, il s'agit de minimiser $\sum_j (T_j-T_{j-1})\,\ln\det\hat\Sigma_j$. La programmation dynamique s'applique de la même façon.
+
+% ----------------------------------------------------------------
+\section{L'évaluation de la performance}
+\label{sec:perf}
+
+\paragraph{Ratio de Sharpe.} Le \emph{ratio de Sharpe} \citep{Sharpe1994} rapporte l'excès de rendement moyen sur le taux sans risque à l'écart-type de cet excès. Il mesure la rémunération obtenue par unité de dispersion. Sa limite est celle de l'écart-type: il pénalise autant les gains que les pertes.
+
+\paragraph{Ratio de Ziemba.} Le \emph{ratio de Sharpe symétrique à la baisse} de \citet{Ziemba2005} remplace l'écart-type par $\sqrt2$ fois le semi-écart-type des excès de rendement négatifs. Il ne pénalise que les pertes. Le facteur $\sqrt2$ le rend égal au ratio de Sharpe lorsque la distribution est symétrique, de sorte qu'un ratio de Ziemba supérieur au ratio de Sharpe signale une distribution dont les pertes sont moins dispersées que les gains. L'article utilise ces deux ratios, définis précisément au chapitre~\ref{ch:methodo}.
+
+\paragraph{Backtesting de la VaR.} Un modèle de risque annonce chaque jour une VaR. Le \emph{backtesting} vérifie que ce risque annoncé correspond au risque effectivement subi, en comptant les jours où la perte réalisée dépasse la VaR annoncée. Avec une VaR à 95\,\%, ces dépassements devraient représenter 5\,\% des jours. Le test de couverture inconditionnelle de \citet{Kupiec1995} formalise cette vérification. Il est utilisé au chapitre~\ref{ch:prolongements}.
+
+% ----------------------------------------------------------------
+\section{Positionnement de l'article}
+\label{sec:litt}
+
+La littérature sur les CDS souverains, recensée par \citet{Augustin2014}, s'organise autour de trois axes: les déterminants des spreads, la formation des prix entre marchés obligataire et dérivé, et les effets de contagion. Un résultat récurrent, établi notamment par \citet{Longstaff2011}, est l'importance des facteurs globaux dans la variation des spreads souverains. La part idiosyncratique reste cependant significative, entre 4\,\% et 43\,\% de la variance selon les pays et les horizons. Les études en portefeuille sont rares: \citet{Giesecke2014} abordent les portefeuilles de CDS par la programmation par objectifs, sous l'angle des contraintes de négociation. L'article de \citet{CLZ2018} comble ce manque. Il transpose aux CDS souverains l'optimisation de la CVaR de \citet{RU2000}, il tient compte des changements de régime documentés pour les CDS d'entreprises par \citet{AlexanderKaeck2008} et \citet{ContKan2011}, et il évalue la diversification à la fois de façon statique et en gestion active.

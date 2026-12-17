@@ -1,0 +1,420 @@
+% ================================================================ CHAPITRE 5 : RÉSULTATS
+\chapter{Résultats empiriques et comparaison avec l'article}
+\label{ch:resultats}
+
+Ce chapitre présente les résultats de la réplication dans l'ordre de l'article: statistiques descriptives (section~\ref{sec:res-desc}), régimes pays par pays (section~\ref{sec:res-bp}), régimes communs (section~\ref{sec:res-qp}), frontières efficientes (section~\ref{sec:res-front}), gestion active (section~\ref{sec:res-active}) et diversification des portefeuilles actifs (section~\ref{sec:res-div}). Chaque résultat est comparé à sa contrepartie publiée et, lorsqu'il s'en écarte, la source probable de l'écart est indiquée. Dans les tableaux, la mention «\,(art.)\,» désigne la valeur de l'article.
+
+% ----------------------------------------------------------------
+\section{Statistiques descriptives}
+\label{sec:res-desc}
+
+\subsection{Vue d'ensemble sur la période commune}
+
+Le tableau~\ref{tab:desc} décrit les rendements de spread des 18 pays sur l'ensemble de la période commune (08/10/2008 -- 18/03/2016, 1\,942 observations). Toutes les grandeurs sont exprimées en pourcentage par jour, sauf l'asymétrie et la kurtosis, qui sont sans dimension, et la dernière colonne, qui donne la part des jours où le rendement est exactement nul.
+
+\begin{table}[H]
+\centering\small
+\caption{Statistiques descriptives des rendements de spread sur la période commune (en \% par jour). Asymétrie et kurtosis calculées avec les moments de population (kurtosis de la loi normale: 3).}
+\label{tab:desc}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_descriptive_whole}\end{adjustbox}
+\end{table}
+
+Trois caractéristiques ressortent du tableau~\ref{tab:desc}.
+\begin{itemize}
+  \item \textbf{Un signal faible face à un bruit élevé.} Les rendements moyens sont compris entre $-0{,}09$\,\% (Lettonie) et $+0{,}09$\,\% (Chypre) par jour, alors que les écarts-types vont de 2,9\,\% à 5,3\,\%, soit des volatilités annualisées de 45\,\% à 85\,\%. La moyenne est d'un ordre de grandeur inférieure à l'écart-type: les rendements espérés, qui entrent dans les programmes d'optimisation, sont donc estimés avec une forte incertitude.
+  \item \textbf{Des queues très épaisses.} La kurtosis va de 8,5 (France) à 58,8 (Pologne), contre 3 pour la loi normale. Les pays du CESEE et les pays baltes présentent les kurtosis les plus fortes. Les variations extrêmes atteignent $+56$\,\% (Slovénie) et $-65$\,\% (Pologne) en une journée.
+  \item \textbf{Des cotations figées fréquentes.} La part des rendements nuls va de 8\,\% (Espagne) à 36\,\% (Slovaquie, Estonie). Ces jours sans variation traduisent l'absence de cotation nouvelle, et non l'absence de risque. Ils concentrent artificiellement la distribution autour de zéro, ce qui accroît la kurtosis, et ils réduisent les corrélations mesurées, car un pays qui ne cote pas un jour donné paraît indépendant des autres ce jour-là. Ce phénomène est le plus marqué pour les pays les moins liquides, ceux du CESEE et les pays baltes.
+\end{itemize}
+
+La corrélation moyenne entre les rendements des 18 pays vaut 0,38 sur la période. Elle diminue d'un régime à l'autre: 0,45 en régime turbulent, 0,36 en crise et 0,19 en post-crise. Les facteurs communs dominent donc en période de stress, et la part de risque propre à chaque pays, celle que la diversification peut éliminer, augmente lorsque les marchés se normalisent.
+
+\subsection{Moments par régime: comparaison avec les Tableaux 6 et 7 de l'article}
+
+L'article ne publie pas de statistiques sur l'ensemble de la période, mais il donne, pour chacun des trois régimes communs, la moyenne, l'écart-type, l'asymétrie, la kurtosis, le maximum et le minimum des rendements de chaque pays (ses Tableaux 6 et 7). Ces 324 valeurs (18 pays $\times$ 3 régimes $\times$ 6 statistiques) ont été recalculées sur les mêmes sous-périodes. Le tableau~\ref{tab:gap67} résume la comparaison; le détail figure en annexe (tableau~\ref{tab:an-moments}). Le tableau~\ref{tab:desc} et le tableau~\ref{tab:gap67} ne portent donc pas sur les mêmes périodes: le premier décrit la période entière, le second compare les moments régime par régime.
+
+\begin{table}[H]
+\centering\small
+\caption{Comparaison des moments par régime répliqués avec ceux des Tableaux 6--7 de l'article (54 couples pays--régime). Première ligne: écart absolu moyen, dans l'unité du moment (points de \% par jour pour la moyenne, l'écart-type, le maximum et le minimum). Seconde ligne: part des valeurs identiques à l'arrondi de l'article près (en \%).}
+\label{tab:gap67}
+\begin{adjustbox}{max width=0.85\linewidth}\tabfile{tab67_gap_summary}\end{adjustbox}
+\end{table}
+
+Les minima sont identiques dans 100\,\% des cas, les maxima dans 98\,\%, les moyennes et les asymétries dans 91\,\%. Les écarts absolus moyens ne dépassent pas 0,07 pour aucune statistique. Les données de ce Travail sont donc \textbf{les mêmes} que celles de l'article, ce qui rend la comparaison de tous les résultats ultérieurs directement interprétable. Cette concordance n'est obtenue qu'avec l'asymétrie et la kurtosis calculées à partir des \emph{moments de population}, sans correction du biais d'échantillonnage: c'est donc l'estimateur qu'utilise l'article, et celui que retient ce Travail.
+
+\subsection{Normalité}
+
+L'article affirme la non-normalité des rendements à partir des seuls moments. Ce Travail la teste formellement par la statistique de Jarque--Bera,
+\[
+  \text{JB} = \frac{N}{6}\Big(\zeta^2 + \frac{(\kappa-3)^2}{4}\Big),
+\]
+où $N$ est le nombre d'observations, $\zeta$ l'asymétrie et $\kappa$ la kurtosis. Sous l'hypothèse de normalité, JB suit asymptotiquement une loi du $\chi^2$ à deux degrés de liberté, dont le quantile à 95\,\% vaut 5,99. Le tableau~\ref{tab:jb} donne la statistique pour chaque pays et chaque régime.
+
+\begin{table}[H]
+\centering\small
+\caption{Statistique de Jarque--Bera par pays et par régime (valeur critique à 5\,\%: 5,99).}
+\label{tab:jb}
+\begin{adjustbox}{max width=0.7\linewidth}\tabfile{tab_jarque_bera}\end{adjustbox}
+\end{table}
+
+La normalité est \textbf{rejetée dans les 54 cas}. La plus petite statistique vaut 129 (Italie, régime II), soit plus de vingt fois la valeur critique. Les statistiques médianes valent 4\,846, 1\,093 et 17\,640 selon le régime: la non-normalité est la plus forte en régime post-crise, lorsque de longues périodes calmes alternent avec quelques variations brutales. Le recours à une mesure de risque de queue, la CVaR, plutôt qu'à la variance est donc statistiquement justifié.
+
+% ----------------------------------------------------------------
+\section{Régimes pays par pays}
+\label{sec:res-bp}
+
+\subsection{Comparaison avec les ruptures de l'article}
+
+Le tableau~\ref{tab:bp} compare, pour chacun des 19 pays, les ruptures estimées par le test de Bai--Perron à celles qui se déduisent des Tableaux 3 à 5 de l'article. Les ruptures sont appariées dans leur ordre chronologique: la première rupture estimée avec la première rupture publiée, et ainsi de suite.
+
+\begin{table}[H]
+\centering\small
+\caption{Ruptures de Bai--Perron: nombre de ruptures estimé et publié; écart médian (en jours calendaires) entre chaque rupture publiée et la rupture estimée la plus proche; nombre de ruptures estimées identiques ou distantes d'un seul jour ouvré de la rupture publiée; écart maximal en jours ouvrés.}
+\label{tab:bp}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_bp_vs_article}\end{adjustbox}
+\end{table}
+
+La réplication est exacte au jour ouvré près. Le nombre de ruptures retenu par le BIC est identique pour les 19 pays: quatre ruptures pour seize pays, trois pour la Croatie, deux pour la Grèce et l'Estonie. Sur les 71 ruptures publiées, 9 sont retrouvées à l'identique et 51 à un jour ouvré près; aucune n'est distante de plus de cinq jours ouvrés. L'écart d'un jour est systématique: la date estimée tombe le plus souvent le jour ouvré qui suit celle de l'article. La France rompt ainsi le 29/03/2010 dans la réplication et le 26/03/2010, un vendredi, dans l'article. Cet écart provient d'une convention d'indexation: l'article date une rupture par le dernier jour du régime qui s'achève, la réplication par la première observation du régime suivant. Il est sans conséquence sur l'interprétation.
+
+\subsection{Zone euro}
+
+La figure~\ref{fig:bp-ez} représente, pour les huit pays de la zone euro, le spread, la moyenne de chaque régime estimé et les dates de rupture. Les ruptures estimées sont en traits pleins, celles de l'article en tirets. L'axe des abscisses de chaque panneau est gradué aux dates de début et de fin de l'échantillon et aux dates de rupture estimées.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig2_3_breaks_eurozone.pdf}
+\caption{Spreads, moyennes de régime et ruptures de Bai--Perron, zone euro (réplique les figures 2 et 3 de l'article).}
+\label{fig:bp-ez}
+\end{figure}
+
+Dans tous les panneaux de la figure~\ref{fig:bp-ez}, les ruptures estimées et publiées se superposent. Les dates s'interprètent au regard de la chronologie de la crise:
+\begin{itemize}
+  \item la France, l'Italie, Chypre, le Portugal et l'Espagne connaissent leur première rupture entre mars et mai 2010, au moment du premier plan d'aide à la Grèce, puis une deuxième entre juin et juillet 2011, lors de la contagion à l'Italie et à l'Espagne;
+  \item une troisième rupture intervient entre août et octobre 2012, après l'annonce du programme OMT de la Banque centrale européenne, et une quatrième fin 2013 ou début 2014, avec la normalisation des marchés. À chaque rupture, la moyenne du régime monte puis redescend: le spread moyen de l'Italie passe de 80\,pb à 140\,pb, culmine à environ 360\,pb pendant le troisième régime, puis revient vers 100\,pb;
+  \item l'Allemagne suit un calendrier propre: sa première rupture, le 16/03/2009, est liée à la crise financière consécutive à la faillite de Lehman Brothers, et sa dernière intervient fin 2014;
+  \item l'Irlande rompt dès septembre 2010, quelques semaines avant de solliciter l'aide européenne;
+  \item la Grèce ne compte que deux ruptures (avril 2010 et juillet 2011), suivies d'une envolée du spread jusqu'à près de 15\,000\,pb avant l'arrêt des cotations en février 2012.
+\end{itemize}
+Ces décalages entre pays, que l'article relève également, indiquent que les régimes ne sont pas parfaitement synchronisés: une partie du risque est propre à chaque État.
+
+\subsection{Europe centrale, orientale et du Sud-Est}
+
+La figure~\ref{fig:bp-cesee} présente les mêmes éléments pour les huit pays du CESEE.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig10_breaks_cesee.pdf}
+\caption{Spreads, moyennes de régime et ruptures de Bai--Perron, pays du CESEE (réplique la figure 10 de l'article).}
+\label{fig:bp-cesee}
+\end{figure}
+
+Les pays du CESEE suivent un calendrier différent de celui de la zone euro. Leur première rupture se situe en 2009 (mars pour la Hongrie, juillet pour la Bulgarie, la République tchèque, la Pologne et la Roumanie, novembre pour la Slovaquie), après le pic de spreads qui a suivi la faillite de Lehman Brothers et qui précède la crise de la zone euro. Les ruptures suivantes (été 2011, automne 2012, 2014) sont proches de celles de la zone euro, signe d'une contagion. La Slovénie, membre de la zone euro, connaît comme la périphérie une première rupture en mai 2010. La Croatie ne compte que trois ruptures, la première en juillet 2011.
+
+Les premiers mois de 2008 font apparaître des paliers parfaitement horizontaux pour la Bulgarie, la Croatie, la République tchèque, la Hongrie, la Pologne et la Roumanie. Ce sont des cotations figées: Datastream reporte la même valeur pendant plusieurs mois, faute de transaction. Ces paliers pèsent sur la moyenne du premier régime de ces pays, mais n'en modifient pas les dates de rupture, qui coïncident avec celles de l'article.
+
+\subsection{Pays baltes}
+
+La figure~\ref{fig:bp-baltes} présente les trois pays baltes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig11_breaks_baltic.pdf}
+\caption{Spreads, moyennes de régime et ruptures de Bai--Perron, pays baltes (réplique la figure 11 de l'article).}
+\label{fig:bp-baltes}
+\end{figure}
+
+Les trois pays baltes partagent une première rupture au 20/11/2009, qui clôt un régime de spreads très élevés: 420\,pb en moyenne pour l'Estonie, 740\,pb pour la Lettonie et 510\,pb pour la Lituanie, liés à la crise de leurs systèmes bancaires et de leurs changes fixes. La Lettonie et la Lituanie rompent ensuite aux mêmes dates en 2011, 2012 et 2014. L'Estonie, dont les spreads restent bas après 2009, ne compte que deux ruptures. Les spreads des trois pays sont divisés par cinq à dix entre le premier et le dernier régime.
+
+% ----------------------------------------------------------------
+\section{Régimes communs}
+\label{sec:res-qp}
+
+Le tableau~\ref{tab:t1} présente les ruptures communes estimées par le test de Qu--Perron sur les niveaux et sur les rendements de spread, avec leurs intervalles de confiance à 95\,\%, et les compare à celles de l'article.
+
+\begin{table}[H]
+\centering\small
+\caption{Ruptures communes du test de Qu--Perron (cœur, périphérie et pays baltes; régresseurs: constante et VSTOXX). Deux ruptures sont imposées; la dernière colonne indique le nombre de ruptures retenu par le BIC (réplique le Tableau 1 de l'article).}
+\label{tab:t1}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab1_common_breaks}\end{adjustbox}
+\end{table}
+
+Les quatre dates de rupture de l'article sont \textbf{retrouvées exactement}: 25/11/2010 et 25/02/2013 pour les niveaux, 22/06/2010 et 19/03/2013 pour les rendements. Les trois régimes utilisés dans la suite, I.\ turbulent (08/10/2008 -- 25/11/2010), II.\ crise (26/11/2010 -- 25/02/2013) et III.\ post-crise (26/02/2013 -- 18/03/2016), sont donc identiques à ceux de l'article, et les frontières par régime portent sur exactement les mêmes sous-échantillons.
+
+Les intervalles de confiance ont des largeurs comparables à ceux de l'article pour les niveaux (trois jours ouvrés, contre deux à quatre), mais ils sont situés à gauche des dates estimées. Pour les rendements, l'intervalle de la seconde rupture est beaucoup plus étroit que celui de l'article (trois jours contre deux mois). Ces différences tiennent à la méthode de construction des intervalles (inversion du rapport de vraisemblance plutôt que distribution asymptotique de Qu et Perron), et non aux dates elles-mêmes.
+
+Lorsque le nombre de ruptures n'est pas imposé, le BIC en retient cinq pour les niveaux, le maximum autorisé, et quatre pour les rendements. Le choix de deux ruptures par l'article est donc un choix de modélisation plutôt qu'un résultat statistique. Il est économiquement raisonnable, car il fait coïncider les régimes avec les phases de la crise. Un exercice sur données simulées dont les vraies ruptures étaient connues (annexe~\ref{an:simulation}) a cependant montré que le test appliqué aux niveaux, très persistants, peut produire des dates précises en apparence mais erronées, alors que le test appliqué aux rendements retrouve les vraies dates. Les intervalles de deux à quatre jours publiés pour les niveaux surestiment donc probablement la précision des dates.
+
+La figure~\ref{fig:qp} replace ces ruptures dans l'évolution du marché.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_common_breaks.pdf}
+\caption{Ruptures communes de Qu--Perron. (a) Spread moyen normalisé (base 100 au 08/10/2008) des pays du cœur, de la périphérie et des pays baltes, et ruptures de niveau. (b) Rendement moyen quotidien et ruptures de rendement. (c) VSTOXX et ruptures des deux tests. Traits pleins: ruptures estimées; tirets: ruptures de l'article.}
+\label{fig:qp}
+\end{figure}
+
+Le panneau (a) de la figure~\ref{fig:qp} montre que les ruptures de niveau délimitent bien trois phases. Le spread moyen fluctue entre 100 et 300 en base 100 jusqu'en novembre 2010, s'envole jusqu'à 800 pendant la crise, puis redescend vers 150 après février 2013. Le panneau (b) montre que les ruptures de rendement marquent des changements de volatilité plutôt que de niveau: les rendements sont très dispersés avant juin 2010, plus modérés ensuite, et nettement plus calmes après mars 2013. La rupture de rendement de juin 2010 précède de cinq mois celle des niveaux; elle suit le pic du VSTOXX de mai 2010 (panneau (c)), lié au premier plan d'aide à la Grèce. La volatilité des rendements change donc avant que le niveau des spreads ne décroche.
+
+% ----------------------------------------------------------------
+\section{Frontières efficientes}
+\label{sec:res-front}
+
+\subsection{La diversification sur l'ensemble de la période}
+
+La figure~\ref{fig:f4} présente les frontières efficientes de chaque groupe de pays pour les trois stratégies, estimées sur toute la période commune. Comme dans l'article, la CVaR est tracée avec un signe négatif: le risque diminue vers la droite.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig4_frontiers_whole.pdf}
+\caption{Frontières efficientes moyenne--CVaR sur toute la période par groupe de pays: (a) stratégie L, (b) stratégie LS, (c) stratégie NZ (réplique la figure 4 de l'article). Rendement espéré et CVaR en \% par jour.}
+\label{fig:f4}
+\end{figure}
+
+Les trois constats de la section 4.1 de l'article sont reproduits. Aucune frontière n'est plate: il existe un arbitrage entre rendement et risque. Étendre le portefeuille du cœur vers la périphérie et le CESEE déplace la frontière vers la droite et vers le haut. Enfin, la frontière «\,Tous\,» enveloppe celles des sous-groupes: à rendement espéré donné, elle offre toujours le risque le plus faible. C'est l'amélioration au sens de Pareto décrite par l'article. Les frontières du cœur sont très courtes, car deux pays seulement laissent peu de possibilités de combinaison, et elles se situent à des rendements négatifs ou nuls avec une CVaR de 10 à 12\,\% par jour.
+
+Les extrémités des frontières concordent avec les figures de l'article. Pour la stratégie LS avec tous les pays, le rendement espéré maximal vaut 0,57\,\% par jour pour une CVaR de 31,9\,\%; l'axe de la figure 4b de l'article culmine à 0,6\,\% et s'étend jusqu'à 35\,\%. Pour NZ, le maximum vaut 0,18\,\% pour une CVaR de 10,7\,\%, et pour L, 0,09\,\% pour une CVaR de 8,2\,\%, contre des axes à 0,2\,\% et 0,1\,\% dans l'article.
+
+Le tableau~\ref{tab:mincvar} isole le point le plus prudent de chaque frontière, le portefeuille de CVaR minimale, pour chaque groupe, chaque stratégie et chaque période.
+
+\begin{table}[H]
+\centering\small
+\caption{CVaR minimale atteignable (en \% par jour, signe de l'article) par groupe de pays, stratégie et période. Plus la valeur est proche de zéro, plus le portefeuille le plus prudent est sûr.}
+\label{tab:mincvar}
+\begin{adjustbox}{max width=0.8\linewidth}\tabfile{tab_min_cvar_by_group}\end{adjustbox}
+\end{table}
+
+Pour la stratégie L sur toute la période, la CVaR minimale passe de 10,4\,\% avec les deux pays du cœur à 6,4\,\% avec la périphérie, 5,2\,\% avec le CESEE et 4,6\,\% avec les 18 pays: le risque extrême du portefeuille le plus prudent est réduit de 56\,\%. Le classement «\,Tous\,» $<$ CESEE ou périphérie $<$ cœur se retrouve dans chaque régime et pour les stratégies L et LS. Pour NZ, la CVaR minimale est nulle pour tous les groupes, puisque la position couverte $x^+=x^-$ est toujours admissible.
+
+\subsection{Comparaison des stratégies}
+
+La figure~\ref{fig:f5} superpose les frontières des trois stratégies construites avec les 18 pays sur toute la période.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{fig5_strategies_whole.pdf}
+\caption{Frontières des trois stratégies, tous les pays, sur toute la période (réplique la figure 5 de l'article).}
+\label{fig:f5}
+\end{figure}
+
+La frontière NZ part de l'origine (risque et rendement nuls) et domine les deux autres pour une CVaR inférieure à environ 9\,\% par jour: à risque égal, elle offre le rendement espéré le plus élevé. La frontière LS prend le relais au-delà et atteint des rendements trois fois plus élevés que NZ (0,57\,\% contre 0,18\,\%), au prix d'un risque trois fois plus élevé. La frontière L est entièrement dominée: pour chacun de ses points, LS ou NZ offre un rendement supérieur à risque égal. Cette hiérarchie est celle de l'article.
+
+La figure~\ref{fig:f7} reprend cette comparaison régime par régime.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig7_regimes_strategies.pdf}
+\caption{Frontières des trois stratégies (tous les pays) dans chaque régime (réplique la figure 7 de l'article).}
+\label{fig:f7}
+\end{figure}
+
+La hiérarchie est stable dans les trois régimes. Le niveau des frontières, en revanche, varie fortement. Le rendement espéré maximal de LS vaut 2,07\,\% par jour en régime I, 1,47\,\% en régime II et 0,69\,\% en régime III, contre environ 2,1, 1,5 et 0,7\,\% sur les axes de la figure 7 de l'article. Les CVaR correspondantes valent respectivement 65\,\%, 25\,\% et 25\,\%. Le régime turbulent est celui où les rendements espérés et les risques sont les plus élevés; le régime post-crise est le plus calme.
+
+\subsection{Diversification et régimes}
+
+Les figures~\ref{fig:f6}, \ref{fig:f12} et~\ref{fig:f13} présentent les frontières par groupe de pays dans chaque régime, respectivement pour les stratégies NZ, L et LS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig6_regimes_NZ.pdf}
+\caption{Frontières par groupe de pays et par régime, stratégie NZ (réplique la figure 6 de l'article).}
+\label{fig:f6}
+\end{figure}
+
+Pour la stratégie NZ (figure~\ref{fig:f6}), l'évolution décrite par l'article est reproduite. En régime I, diversifier depuis le cœur vers le CESEE ou la périphérie est profitable, avec un léger avantage du CESEE, dont la frontière domine celle de la périphérie. En régime II, cet avantage se brouille: les deux frontières se croisent, et la périphérie atteint des rendements plus élevés (0,51\,\% contre 0,40\,\% par jour). En régime III, le CESEE domine nettement: sa frontière atteint 0,14\,\% contre 0,08\,\% pour la périphérie.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig12_regimes_L.pdf}
+\caption{Frontières par groupe de pays et par régime, stratégie L (réplique la figure 12 de l'article).}
+\label{fig:f12}
+\end{figure}
+
+Pour la stratégie L (figure~\ref{fig:f12}), la frontière «\,Tous\,» domine dans chaque régime, mais le groupe qui y contribue le plus change. En régime I, la périphérie offre des rendements espérés élevés (jusqu'à 0,38\,\% par jour) alors que le CESEE a des rendements négatifs ou proches de zéro: la frontière «\,Tous\,» se confond avec celle de la périphérie aux rendements élevés. En régime II, le CESEE rejoint la périphérie, avec une CVaR minimale plus faible (3,8\,\% contre 5,9\,\%). En régime III, le CESEE domine: sa CVaR minimale vaut 1,7\,\% contre 4,3\,\% pour la périphérie, dont les rendements espérés sont tous négatifs. Le cœur reste dominé dans tous les régimes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig13_regimes_LS.pdf}
+\caption{Frontières par groupe de pays et par régime, stratégie LS (réplique la figure 13 de l'article).}
+\label{fig:f13}
+\end{figure}
+
+Pour la stratégie LS (figure~\ref{fig:f13}), le gain de la diversification est le plus spectaculaire. Dans chaque régime, la frontière «\,Tous\,» atteint des rendements espérés trois à quatre fois plus élevés que celle du meilleur sous-groupe (2,07\,\% contre 0,53\,\% en régime I). Pouvoir vendre de la protection sur certains pays tout en en achetant sur d'autres n'est en effet profitable que si les pays ne bougent pas ensemble. En régime III, le CESEE seul atteint 0,36\,\% par jour, alors que la périphérie et le cœur restent à des rendements négatifs.
+
+Le constat «\,diversifier paie\,» est donc robuste aux régimes et aux stratégies, mais le groupe de pays qui apporte le plus de diversification change avec le régime. Les conclusions des sections 4.1 et 4.2 de l'article sont intégralement reproduites.
+
+% ----------------------------------------------------------------
+\section{Gestion active}
+\label{sec:res-active}
+
+\subsection{Le benchmark}
+
+La figure~\ref{fig:f8} représente le niveau de l'indice de référence sur la période de test.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{fig8_benchmark.pdf}
+\caption{Niveau de l'indice DS Europe Sovereign 5Y CDS sur la période de test (benchmark; réplique la figure 8 de l'article).}
+\label{fig:f8}
+\end{figure}
+
+L'indice passe de 146\,pb le 08/09/2010 à 41\,pb le 18/03/2016. Il monte jusqu'à près de 400\,pb fin 2011, puis chute de 390\,pb à 244\,pb le 13/01/2012, soit $-46{,}8$\,\% en une séance. Une telle variation en un jour, en pleine phase de défaut grec, correspond très probablement à un changement de composition de l'indice plutôt qu'à un mouvement de marché. L'indice de l'article (S\&P/ISDA Eurozone Developed Nation Sovereign CDS) n'a pas le même univers de pays ni les mêmes règles de révision. Le rendement de l'indice n'est donc pas directement comparable à celui de l'article. Sans la seule journée du 13/01/2012, son rendement annualisé passe de $-38{,}2$\,\% à $-32{,}9$\,\%, contre $-13{,}5$\,\% pour l'indice de l'article.
+
+\subsection{Ratios de Sharpe et rendements annualisés}
+
+Le tableau~\ref{tab:sharpe} présente le résultat de la réplication stricte, dans laquelle les coûts de 0,5\,\% sont prélevés sur tout le volume échangé, et le compare au Tableau 2 de l'article.
+
+\begin{table}[H]
+\centering\small
+\caption{Gestion active du 09/09/2010 au 18/03/2016 (1\,442 jours), après coûts de transaction de 0,5\,\%: ratios de Sharpe et de Ziemba annualisés et rendement annualisé, comparés à l'article (réplique le Tableau 2). Rééq.: fréquence de rééquilibrage.}
+\label{tab:sharpe}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab2_sharpe}\end{adjustbox}
+\end{table}
+
+Quatre résultats se dégagent du tableau~\ref{tab:sharpe}.
+\begin{enumerate}
+  \item \textbf{Le benchmark est reproduit en termes de ratios.} Le ratio de Sharpe de l'indice vaut $-0{,}316$, contre $-0{,}304$ pour celui de l'article, et son ratio de Ziemba $-0{,}309$ contre $-0{,}355$. Le ratio de Sharpe, qui rapporte un rendement moyen à une volatilité, est moins sensible au saut du 13/01/2012 que le rendement composé.
+  \item \textbf{Après coûts, les performances sont inférieures à celles de l'article.} Les ratios de Sharpe répliqués sont plus faibles que ceux publiés pour quinze des seize configurations. La seule exception est NZ en rééquilibrage hebdomadaire avec la cible Rup: 0,517 contre 0,428 publié, pour un rendement de $+13{,}0$\,\% par an. C'est aussi la seule configuration qui bat à la fois le benchmark ($-38{,}2$\,\%) et le placement sans risque (0,12\,\% par an).
+  \item \textbf{Les cibles intermédiaires font mieux que les cibles extrêmes}, comme dans l'article, pour les stratégies L et NZ. Pour L, $R_{mid}$ (Sharpe 0,045) et Rup (0,013) battent $R_{min}$ ($-0{,}42$) et $R_{max}$ ($-0{,}22$). Pour NZ hebdomadaire, Rup (0,52) et $R_{mid}$ (0,11) battent $R_{min}$ ($-3{,}11$) et $R_{max}$ ($-0{,}06$). Ni la prudence extrême ni la prise de risque maximale ne sont optimales.
+  \item \textbf{Le rééquilibrage hebdomadaire domine le rééquilibrage quotidien} pour NZ, comme dans l'article, et plus nettement encore. Le ratio de Sharpe de $R_{mid}$ passe de $-0{,}79$ à $+0{,}11$, celui de Rup de $-0{,}12$ à $+0{,}52$.
+\end{enumerate}
+
+La figure~\ref{fig:sharpe} visualise l'écart entre les ratios de Sharpe répliqués et publiés.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_sharpe_compare.pdf}
+\caption{Ratios de Sharpe après coûts: réplication et article (Tableau 2). Quot.: rééquilibrage quotidien; hebdo: hebdomadaire.}
+\label{fig:sharpe}
+\end{figure}
+
+La figure~\ref{fig:sharpe} montre que l'écart n'est pas uniforme. Il est faible pour l'indice et pour les configurations peu actives (L à $R_{min}$ et $R_{max}$, NZ à $R_{max}$ en hebdomadaire). Il est très important pour les configurations qui échangent beaucoup: NZ à $R_{min}$ et toutes les configurations LS. L'ampleur de l'écart croît donc avec la rotation du portefeuille, ce qui désigne les coûts de transaction comme source principale de la différence. La décomposition suivante le confirme.
+
+\subsection{Le rôle décisif des coûts de transaction}
+
+Le tableau~\ref{tab:decomp} décompose le rendement annualisé de chaque configuration en un rendement avant coûts (brut), un coût annuel des transactions et un rendement après coûts (net), et rappelle les valeurs publiées par l'article.
+
+\begin{table}[H]
+\centering\small
+\caption{Décomposition du rendement: rendement annualisé avant coûts (brut), coût annuel moyen des transactions, rendement annualisé après coûts (net), rendement publié par l'article, volume quotidien moyen échangé (en fraction de la dotation) et ratios de Sharpe brut, net et publié.}
+\label{tab:decomp}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_cost_decomposition}\end{adjustbox}
+\end{table}
+
+Le résultat est net: \textbf{les rendements annualisés publiés par l'article coïncident avec les rendements avant coûts de la réplication} pour les stratégies L et NZ.
+
+\begin{center}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccc}
+\toprule
+Configuration (rééquilibrage quotidien) & Réplication avant coûts & Réplication après coûts & Article \\
+\midrule
+L, $R_{mid}$ & $+6{,}1$\,\% & $-3{,}6$\,\% & $+5{,}65$\,\% \\
+NZ, $R_{mid}$ & $+10{,}6$\,\% & $-19{,}1$\,\% & $+10{,}35$\,\% \\
+NZ, Rup & $+18{,}9$\,\% & $-9{,}7$\,\% & $+18{,}17$\,\%$^{*}$ \\
+NZ, $R_{max}$ & $-10{,}2$\,\% & $-23{,}4$\,\% & $-6{,}88$\,\% \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^{*}$ borne haute de la fourchette «\,10,35\,\%--18,17\,\%\,» citée par l'article pour un appétit moyen.}
+\end{tabular}
+\end{adjustbox}
+\end{center}
+
+L'écart entre la réplication avant coûts et l'article est inférieur à 0,8 point de rendement annuel pour les trois premières configurations. La fourchette de 10,35\,\% à 18,17\,\% que l'article attribue à NZ «\,pour un appétit moyen pour le risque\,» correspond aux cibles $R_{mid}$ et Rup avant coûts. Les ratios de Sharpe publiés se situent entre les valeurs brutes et nettes de la réplication; pour L à Rup, par exemple, le Sharpe brut vaut 0,286 contre 0,275 publié.
+
+Le coût des transactions est en effet du même ordre que le rendement brut. L à $R_{mid}$ échange en moyenne 7,6\,\% de sa dotation par jour, ce qui coûte 9,6\,\% par an pour un rendement brut de 6,1\,\%. NZ à $R_{mid}$ échange 25\,\% de sa dotation par jour, soit 31\,\% de coûts annuels pour 10,6\,\% de rendement brut. Le rééquilibrage hebdomadaire divise ces coûts par 2,5 à 3, ce qui explique sa supériorité.
+
+Deux explications, non exclusives, rendent compte de l'écart avec l'article. La première est que les rendements publiés ne déduiraient pas, ou pas entièrement, les coûts de transaction annoncés. La seconde tient au solveur. Les programmes (\ref{eq:LS}) et (\ref{eq:NZ}) admettent souvent plusieurs solutions optimales; c'est évident pour la position nulle de NZ, réalisable sur n'importe lequel des 18 pays. Le portefeuille retenu dépend alors de l'algorithme, et un solveur qui repart chaque jour de la solution de la veille produirait une rotation bien plus faible que HiGHS, pour la même valeur de la CVaR. L'article ne précise ni la façon dont les coûts sont déduits ni le solveur utilisé. Sans son code, il n'est pas possible de trancher entre ces deux explications. En revanche, la réplication établit que la capacité de sélection des modèles est réelle avant coûts, et qu'elle est absorbée par les coûts d'un rééquilibrage quotidien.
+
+\subsection{Trajectoires de richesse}
+
+La figure~\ref{fig:f9b} représente la richesse cumulée avant coûts des quatre portefeuilles de chaque stratégie, comparée au placement sans risque (Rfree) et au benchmark. C'est la lecture la plus proche de la figure 9 de l'article.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig9b_wealth_gross.pdf}
+\caption{Richesse cumulée (base 100) avant coûts de transaction, rééquilibrage quotidien: (a) stratégie L, (b) stratégie LS, (c) stratégie NZ.}
+\label{fig:f9b}
+\end{figure}
+
+Avant coûts, la stratégie NZ aux cibles intermédiaires progresse régulièrement jusqu'en 2014: avec la cible Rup, la richesse culmine vers 410 et termine à 268, contre 6 pour le benchmark et 101 pour le placement sans risque. Elle traverse la crise sans subir l'effondrement de l'indice de 2012. Les stratégies L à $R_{mid}$ et Rup réalisent leurs gains en 2011, lorsque les spreads s'envolent, puis en rendent la plus grande partie pendant la normalisation de 2012--2013, pour terminer autour de 130--140. La stratégie LS est de loin la plus volatile: ses richesses dépassent 1\,000 en 2011 avant de s'effondrer. Ces observations rejoignent celles de l'article: L et LS ont des rendements volatils, et NZ traverse la crise avec régularité.
+
+La figure~\ref{fig:f9} représente les mêmes trajectoires après déduction des coûts de transaction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig9_wealth.pdf}
+\caption{Richesse cumulée (base 100) après coûts de transaction de 0,5\,\%, rééquilibrage quotidien (réplication stricte de la figure 9 de l'article).}
+\label{fig:f9}
+\end{figure}
+
+Après coûts, toutes les trajectoires à rééquilibrage quotidien terminent sous leur valeur initiale. La hiérarchie avant coûts est cependant conservée: L à $R_{mid}$ termine à 81, mieux que le placement sans risque en début de période et nettement mieux que le benchmark (6). NZ à $R_{min}$ perd régulièrement de la valeur alors que sa position est économiquement nulle; LS est ruinée aux cibles $R_{mid}$, Rup et $R_{max}$.
+
+La figure~\ref{fig:hebdo} compare, pour la stratégie NZ, les richesses après coûts obtenues avec un rééquilibrage quotidien et hebdomadaire.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_nz_daily_weekly.pdf}
+\caption{Stratégie NZ après coûts: rééquilibrage quotidien et hebdomadaire, cibles $R_{mid}$ et Rup.}
+\label{fig:hebdo}
+\end{figure}
+
+Avec un rééquilibrage hebdomadaire, NZ à Rup termine à 199, soit le double de la richesse initiale, alors que la même cible rééquilibrée chaque jour termine à 56. L'écart se creuse régulièrement tout au long de la période, au rythme des coûts économisés. C'est la seule configuration de la réplication qui bat nettement à la fois le benchmark et le placement sans risque après coûts.
+
+\subsection{Deux cas particuliers}
+
+\paragraph{NZ à $R_{min}$.} L'article obtient pour NZ à $R_{min}$ un ratio de Sharpe négatif ($-0{,}503$) sans l'expliquer. La réplication en donne la raison. Le portefeuille de CVaR minimale de la stratégie NZ est la position nulle ($x^+=x^-$), dont le rendement brut est exactement nul (tableau~\ref{tab:decomp}). Son ratio de Sharpe, calculé sur l'excès de rendement par rapport au taux sans risque, est donc négatif tant que ce taux est positif. Les coûts aggravent la perte: le solveur choisit d'un jour à l'autre des positions nulles réalisées sur des pays différents, ce qui engendre 31\,\% de volume quotidien sans aucun effet économique.
+
+\paragraph{La stratégie LS.} La stratégie LS est le seul résultat qualitativement non reproduit: elle perd avant comme après coûts. Un indice suggère une différence de spécification. Dans le Tableau 2 de l'article, les ratios de LS à $R_{max}$ (Sharpe 0,091, Ziemba 0,121) sont rigoureusement identiques à ceux de L à $R_{max}$. Les deux stratégies détenaient donc le même portefeuille de rendement maximal: 100\,\% du pays de plus forte moyenne, sans vente de protection. Or, dans la formulation~\eqref{eq:LS}, le rendement maximal s'obtient en achetant une unité de protection sur chaque pays de moyenne positive et en vendant une unité sur chaque pays de moyenne négative, avec un levier de plusieurs fois la dotation. L'implémentation de l'article comportait donc vraisemblablement une contrainte non documentée limitant l'exposition brute ou la somme des positions courtes. Sans cette contrainte, la réplication conduit à des positions sur presque tous les pays, une volatilité de 85\,\% à 230\,\% par an et une rotation proche d'une unité de nominal par jour.
+
+% ----------------------------------------------------------------
+\section{Diversification des portefeuilles actifs}
+\label{sec:res-div}
+
+Le tableau~\ref{tab:holdings} donne, pour chaque stratégie et chaque cible, le nombre moyen d'actifs détenus pendant la période de test et le coefficient de Gini des positions, et les compare aux valeurs de la section 5 de l'article.
+
+\begin{table}[H]
+\centering\small
+\caption{Nombre moyen d'actifs détenus (minimum et maximum) et coefficient de Gini moyen des positions, comparés à l'article (section 5, point 5).}
+\label{tab:holdings}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_holdings}\end{adjustbox}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Stratégie L}: 5,2 actifs en moyenne, de 1 à 13, contre 6 actifs, de 4 à 10, dans l'article. La concordance est bonne. Le nombre d'actifs décroît de 9,5 à $R_{min}$ à 1 à $R_{max}$: viser le rendement maximal concentre le portefeuille sur le pays de plus forte moyenne.
+  \item \textbf{Stratégie NZ}: 15,4 actifs à $R_{mid}$, contre 15 en moyenne dans l'article. La moyenne toutes cibles confondues (6,8) est tirée vers le bas par $R_{min}$, position nulle réalisée sur un seul pays, et par $R_{max}$ (2 actifs).
+  \item \textbf{Stratégie LS}: 17,8 actifs contre 8 dans l'article. Cet écart découle de la différence de spécification discutée à la section précédente.
+  \item \textbf{Coefficient de Gini}: de 0,38 à 0,47 pour les portefeuilles diversifiés ($R_{min}$, $R_{mid}$ et Rup de L; $R_{mid}$ et Rup de NZ), proche de la valeur de 0,5 rapportée par l'article. La moyenne toutes cibles confondues (0,24 à 0,32) est tirée vers zéro par les portefeuilles à un ou deux actifs, pour lesquels le Gini est nul ou presque.
+\end{itemize}
+
+Les portefeuilles diversifiés sont donc réellement répartis sur plusieurs pays, sans être équipondérés: un Gini voisin de 0,45 signifie que quelques pays concentrent une part importante des positions.
+
+% ----------------------------------------------------------------
+\section{Synthèse}
+
+Le tableau~\ref{tab:synthese} récapitule les résultats de la réplication.
+
+\begin{table}[H]
+\centering\small
+\caption{Synthèse de la réplication.}
+\label{tab:synthese}
+\begin{tabular}{p{5.5cm}p{2.9cm}p{3.3cm}p{2.3cm}}
+\toprule
+Résultat & Article & Réplication & Verdict \\
+\midrule
+Moments par régime (Tableaux 6--7) & -- & 91\,\% identiques & reproduit \\
+Ruptures pays par pays (Tableaux 3--5) & 71 ruptures & 71/71 à $\le$\,5 j.\ ouvrés & reproduit \\
+Ruptures communes, niveaux & 25/11/10; 25/02/13 & identiques & reproduit \\
+Ruptures communes, rendements & 22/06/10; 19/03/13 & identiques & reproduit \\
+La diversification paie (tous régimes) & oui & oui & reproduit \\
+Hiérarchie des stratégies (NZ, LS, L) & oui & oui & reproduit \\
+Dépendance aux régimes (CESEE) & oui & oui & reproduit \\
+Rendement NZ $R_{mid}$, quotidien & 10,35\,\% & 10,6\,\% brut; $-19{,}1$\,\% net & reproduit avant coûts \\
+Rendement L $R_{mid}$, quotidien & 5,65\,\% & 6,1\,\% brut; $-3{,}6$\,\% net & reproduit avant coûts \\
+Sharpe du benchmark & $-0{,}304$ & $-0{,}316$ & reproduit \\
+Hebdomadaire $>$ quotidien (NZ) & oui & oui & reproduit \\
+Nombre d'actifs L / NZ & 6 / 15 & 5,2 / 15,4 ($R_{mid}$) & reproduit \\
+Stratégie LS (rendements, nb d'actifs) & positifs à Rup; 8 & négatifs; 17,8 & non reproduit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les résultats statiques de l'article (régimes, moments, frontières) sont reproduits exactement ou presque. Les résultats de gestion active sont reproduits avant coûts de transaction pour les stratégies L et NZ, mais pas après. Seule la stratégie LS diffère qualitativement, vraisemblablement en raison d'une contrainte non documentée dans l'article.

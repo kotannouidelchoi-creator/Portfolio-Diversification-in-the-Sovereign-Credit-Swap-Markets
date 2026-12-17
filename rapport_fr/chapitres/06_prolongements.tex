@@ -1,0 +1,106 @@
+% ================================================================ CHAPITRE 6 : PROLONGEMENTS
+\chapter{Prolongements}
+\label{ch:prolongements}
+
+Le chapitre~\ref{ch:resultats} a fait apparaître deux limites de la mise en œuvre dynamique des modèles. D'une part, les coûts de transaction absorbent l'intégralité du rendement brut lorsqu'ils sont prélevés sur un portefeuille réoptimisé chaque jour sans en tenir compte. D'autre part, la CVaR est estimée sur une fenêtre de 500 jours, et rien ne garantit que le risque annoncé par le modèle corresponde au risque effectivement subi. Ce chapitre examine ces deux points: l'intégration des coûts au programme d'optimisation (section~\ref{sec:prol-couts}) et le backtesting de la Value-at-Risk (section~\ref{sec:prol-var}).
+
+% ----------------------------------------------------------------
+\section{Intégration des coûts de transaction à l'optimisation}
+\label{sec:prol-couts}
+
+\subsection{Formulation}
+
+Dans la réplication, les programmes (\ref{eq:L}) à (\ref{eq:NZ}) sont résolus sans coûts, et le coût de la réallocation est prélevé après coup. Le portefeuille optimal de la veille n'intervient donc pas dans la décision du jour, et l'optimiseur peut changer de portefeuille pour un gain de CVaR infime. La variante étudiée ici intègre le coût au programme, relativement aux positions de la veille, comme le permet la formulation en programme linéaire du chapitre~\ref{ch:cadre}.
+
+Outre les données et variables du tableau~\ref{tab:notations}, le programme fait intervenir:
+\begin{itemize}
+  \item $\hat x^+,\ \hat x^-\in\R^n$: positions longues et courtes détenues la veille (données; nulles le premier jour);
+  \item $c=0{,}005$: coût proportionnel par unité de nominal échangée;
+  \item $b^+,\ b^-\in\R^n_+$: montants \emph{achetés} sur chaque jambe (augmentation des positions longues et courtes);
+  \item $v^+,\ v^-\in\R^n_+$: montants \emph{revendus} sur chaque jambe (diminution des positions);
+  \item $C = 100\,c\;e_n^\top(b^+ + v^+ + b^- + v^-)$: coût total de la réallocation, en points de pourcentage de la dotation.
+\end{itemize}
+Pour la stratégie NZ, le programme s'écrit:
+\begin{equation}
+\begin{aligned}
+  \min_{x^\pm,\,b^\pm,\,v^\pm\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.c.}\quad & u_s \ge -r_s^\top x^+ + r_s^\top x^- + C - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x^+ - \mu^\top x^- - C \ge \bar\mu, \\
+  & x^+ - b^+ + v^+ = \hat x^+, \qquad x^- - b^- + v^- = \hat x^-, \\
+  & b^+,\ v^+,\ b^-,\ v^- \ge 0, \\
+  & e_n^\top x^+ = 1, \qquad e_n^\top x^- = 1, \\
+  & 0 \le x^+_i \le 1, \quad 0 \le x^-_i \le 1, && i=1,\dots,n .
+\end{aligned}
+\label{eq:NZ-couts}
+\end{equation}
+Les équations d'équilibre $x^\pm - b^\pm + v^\pm = \hat x^\pm$ décomposent la variation de chaque position en un achat et une revente. Comme le coût est minimisé, l'une des deux variables est nulle à l'optimum, et $e_n^\top(b^+ + v^+ + b^- + v^-)$ est égal au volume $\mathcal V_t$ défini au chapitre~\ref{ch:methodo}. Le coût diminue le rendement de chaque scénario et le rendement espéré: une réallocation n'est retenue que si elle améliore la CVaR nette de son coût. Les variantes L et LS s'obtiennent en remplaçant les contraintes de budget par celles des programmes (\ref{eq:L}) et (\ref{eq:LS}) (avec $x^-=\hat x^-=0$ pour L). Le programme reste linéaire. Les cibles $R_{min}$, $R_{mid}$, Rup et $R_{max}$ sont calculées chaque jour sur la frontière sans coûts, comme dans la réplication; lorsqu'une cible n'est plus atteignable une fois le coût déduit, le portefeuille de rendement net maximal est retenu.
+
+\subsection{Résultats}
+
+Le tableau~\ref{tab:variant} compare, pour chaque stratégie et chaque cible en rééquilibrage quotidien, la réplication (coûts déduits ex post) et la variante (coûts intégrés au programme).
+
+\begin{table}[H]
+\centering\small
+\caption{Coûts déduits ex post (réplication) et coûts intégrés au programme linéaire (variante), rééquilibrage quotidien: ratio de Sharpe, rendement annualisé (\%), volume total échangé sur la période (en unités de dotation) et nombre moyen d'actifs.}
+\label{tab:variant}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_variant_cost_in_lp}\end{adjustbox}
+\end{table}
+
+L'effet sur le volume échangé est massif. Sur la période de test, il est divisé par 7 pour L à $R_{min}$ (de 32 à 4,7 unités de dotation), par plus de 100 pour NZ à $R_{mid}$ (de 357 à 3) et par près de 1\,500 pour LS à $R_{mid}$ (de 1\,471 à 1). L'effet sur la performance est en revanche contrasté:
+\begin{itemize}
+  \item la variante \textbf{améliore} le ratio de Sharpe de L à $R_{min}$ ($-0{,}42$ à $-0{,}28$), de NZ à $R_{mid}$ ($-0{,}79$ à $-0{,}51$) et de LS à toutes les cibles (de $-0{,}81$ à $-0{,}45$ pour $R_{min}$; de $-1{,}33$ à $-0{,}80$ pour $R_{mid}$);
+  \item elle \textbf{détériore} celui de L aux cibles $R_{mid}$, Rup et $R_{max}$ (pour $R_{mid}$, de $+0{,}04$ à $-0{,}69$) et de NZ à Rup ($-0{,}12$ à $-0{,}51$);
+  \item pour NZ à $R_{min}$, le rendement annualisé passe de $-32{,}5$\,\% à $-0{,}2$\,\%, et le ratio de Sharpe de $-4{,}61$ à $-0{,}71$. Le portefeuille reste sur la même position nulle au lieu d'en changer chaque jour. Ce ratio est plus proche de celui de l'article ($-0{,}50$) que celui de la réplication stricte.
+\end{itemize}
+
+La figure~\ref{fig:variant} représente la richesse cumulée des deux versions pour la cible $R_{mid}$ de chaque stratégie, avec le benchmark.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_variant_cost_in_lp.pdf}
+\caption{Richesse cumulée (base 100), cible $R_{mid}$, rééquilibrage quotidien: coûts déduits ex post (réplication), coûts intégrés au programme (variante) et benchmark. (a) Stratégie L, (b) stratégie LS, (c) stratégie NZ.}
+\label{fig:variant}
+\end{figure}
+
+Pour la stratégie L (panneau a), la réplication capte la hausse des spreads de 2011 (la richesse dépasse 400), alors que la variante suit de près le benchmark jusqu'à fin 2011 sans profiter de cette hausse. La variante termine à 23, contre 81 pour la réplication et 6 pour le benchmark. Pour LS (panneau b), la variante évite la ruine de la réplication, mais sa trajectoire, celle d'un portefeuille d'un seul actif conservé pendant toute la période, rejoint celle du benchmark à partir de 2013 et termine vers 7. Pour NZ (panneau c), la variante termine à 40, contre 30 pour la réplication; les deux trajectoires restent au-dessus du benchmark après janvier 2012.
+
+\subsection{Interprétation}
+
+Le mécanisme est le suivant. L'horizon du modèle est d'un jour: le gain espéré d'une réallocation se mesure en rendement quotidien moyen, soit quelques centièmes à quelques dixièmes de point de pourcentage. Un aller-retour coûte $2\times0{,}5\,\%=1\,\%$ du montant échangé, ce qui dépasse presque toujours ce gain. Une fois constitué, le portefeuille n'est donc presque plus modifié: il se \textbf{fige}. Pour les portefeuilles LS, la variante dégénère vers un seul actif (nombre moyen d'actifs égal à 1). La performance dépend alors du portefeuille initial, choisi au vu des 500 premiers jours. Ce n'est plus de la gestion active.
+
+Ce prolongement apporte deux enseignements. Le premier concerne l'article: ses portefeuilles évoluent dans le temps, et le rééquilibrage hebdomadaire y améliore la performance «\,grâce à la réduction des coûts\,», ce qui exclut qu'il ait intégré les coûts de cette façon. Le second est méthodologique: intégrer les coûts dans un programme à horizon d'un jour revient à les surpondérer. Une formulation cohérente amortirait le coût sur la durée de détention espérée, par exemple en le divisant par le nombre de jours entre deux rééquilibrages, ou passerait à un modèle multi-périodes, comme le suggèrent les auteurs.
+
+% ----------------------------------------------------------------
+\section{Backtesting de la Value-at-Risk}
+\label{sec:prol-var}
+
+\subsection{Procédure}
+
+Le modèle annonce chaque jour le risque du portefeuille qu'il construit. Le backtesting vérifie que ce risque annoncé correspond au risque effectivement subi. Chaque jour de test $t$, la VaR à 95\,\% du portefeuille détenu, $\text{VaR}_t$, est estimée comme le quantile à 95\,\% des 500 pertes $L_s=-r_s^\top x_t$ de la fenêtre. On compte un \emph{dépassement} lorsque la perte réalisée le lendemain excède cette VaR. Si le modèle est correct, les dépassements sont des tirages de Bernoulli de probabilité $p=0{,}05$, et leur nombre $x$ sur $N=1\,442$ jours suit une loi binomiale $\mathcal B(N,p)$, d'espérance 72. L'intervalle de fluctuation binomial à 95\,\% est [56, 89].
+
+Le test de \citet{Kupiec1995} compare la fréquence observée $\hat p=x/N$ à la fréquence théorique $p$ par le rapport de vraisemblance
+\[
+  \text{LR} = -2\ln\!\left[\frac{(1-p)^{N-x}\,p^{x}}{(1-\hat p)^{N-x}\,\hat p^{x}}\right],
+\]
+qui suit asymptotiquement une loi du $\chi^2$ à un degré de liberté sous l'hypothèse $\hat p = p$ (valeur critique à 5\,\%: 3,84). Le tableau~\ref{tab:var} donne les résultats pour les douze portefeuilles en rééquilibrage quotidien.
+
+\begin{table}[H]
+\centering\small
+\caption{Backtesting de la VaR historique à 95\,\%, rééquilibrage quotidien: nombre et taux de dépassements, intervalle binomial à 95\,\% et test de Kupiec.}
+\label{tab:var}
+\begin{adjustbox}{max width=0.9\linewidth}\tabfile{tab_var_backtest}\end{adjustbox}
+\end{table}
+
+\subsection{Résultats et interprétation}
+
+La VaR historique est \textbf{bien calibrée} pour les quatre portefeuilles de la stratégie L et pour les portefeuilles extrêmes ($R_{min}$ et $R_{max}$) de LS et de NZ. Les taux de dépassement vont de 4,6\,\% à 5,5\,\%, les nombres de dépassements (66 à 80) restent dans l'intervalle binomial, et le test de Kupiec ne rejette pas (p-valeurs de 0,35 à 0,82).
+
+Elle \textbf{sous-estime le risque} des portefeuilles intermédiaires des stratégies avec ventes de protection: LS à $R_{mid}$ (104 dépassements, 7,2\,\%) et à Rup (100, 6,9\,\%), NZ à $R_{mid}$ (102, 7,1\,\%), avec un rejet au seuil de 1\,\%, et NZ à Rup (89, 6,2\,\%), avec un rejet au seuil de 5\,\%. Le portefeuille NZ à $R_{min}$, d'exposition nulle, ne connaît par construction aucun dépassement; le test n'y est pas défini.
+
+Les portefeuilles mal calibrés sont ceux pour lesquels l'optimiseur dispose du plus de liberté: positions longues et courtes sur dix-huit pays, sous une contrainte de rendement. Il exploite alors les particularités de l'échantillon de 500 jours, et le risque mesuré dans l'échantillon sous-estime le risque hors échantillon. C'est la manifestation de l'\emph{erreur d'estimation}: avec $\alpha=0{,}95$, la CVaR empirique ne repose que sur les 25 pires journées de la fenêtre. Ce résultat rejoint la mise en garde du cours sur la méthode historique, peu fiable pour les niveaux de confiance élevés. Il suggère d'enrichir les scénarios, par une pondération exponentielle des observations récentes ou par simulation à partir d'un modèle à queues épaisses, plutôt que de s'en tenir aux seuls rendements historiques.
+
+% ----------------------------------------------------------------
+\section{Synthèse}
+
+Les deux prolongements conduisent au même diagnostic. Le cadre statique de l'article est solide: la diversification réduit la CVaR dans tous les régimes, et la VaR historique est fiable pour les portefeuilles simples. Sa mise en œuvre dynamique se heurte en revanche à deux difficultés que l'article ne discute pas: le coût d'un rééquilibrage quotidien, que l'intégration naïve au programme ne résout pas, et l'erreur d'estimation du risque pour les portefeuilles les plus flexibles.

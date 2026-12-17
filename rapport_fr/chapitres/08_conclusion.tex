@@ -1,0 +1,30 @@
+% ================================================================ CONCLUSION GÉNÉRALE
+\chapter{Conclusion générale}
+\label{ch:conclusion}
+
+Ce Travail a présenté, vulgarisé et répliqué l'article de \citet{CLZ2018}, qui étudie la diversification de portefeuilles de CDS souverains européens au moyen de l'optimisation de la CVaR. La réplication, conduite en Python sur les données Datastream originales, permet de répondre aux trois questions posées en introduction.
+
+\paragraph{(Q1) Les régimes.} Les marchés de CDS souverains ont traversé des régimes distincts, en partie communs aux différents États. Le test de Qu--Perron retrouve exactement les quatre dates de ruptures communes de l'article, qui délimitent un régime turbulent (octobre 2008 -- novembre 2010), un régime de crise (novembre 2010 -- février 2013) et un régime post-crise. Pays par pays, les 71 ruptures de Bai--Perron publiées sont retrouvées au jour ouvré près, et aucune n'est distante de plus de cinq jours ouvrés. Ces ruptures ne sont pas parfaitement synchronisées: l'Allemagne, l'Irlande, les pays du CESEE et les pays baltes suivent chacun un calendrier propre, signe qu'une part du risque est spécifique à chaque État. La rupture de volatilité des rendements précède de cinq mois celle du niveau des spreads.
+
+\paragraph{(Q2) La diversification statique.} La diversification géographique améliore le couple rendement--risque extrême pour les trois stratégies et dans les trois régimes. Pour la stratégie L, la CVaR du portefeuille le plus prudent passe de 10,4\,\% à 4,6\,\% par jour lorsque l'on passe des deux pays du cœur aux dix-huit pays, soit une réduction de 56\,\%. La hiérarchie des stratégies est stable: NZ domine aux faibles niveaux de risque, LS aux niveaux élevés, et L est dominée. Le groupe de pays qui apporte le plus de diversification change toutefois avec le régime, le CESEE dominant nettement après la crise. Le recours à la CVaR est justifié: la normalité des rendements est rejetée dans les 54 couples pays--régime.
+
+\paragraph{(Q3) La gestion active.} La réponse est nuancée. Avant coûts de transaction, la réplication retrouve les rendements publiés pour les stratégies L et NZ: 10,6\,\% par an contre 10,35\,\% pour NZ à $R_{mid}$, 6,1\,\% contre 5,65\,\% pour L à $R_{mid}$. Ces stratégies battent alors largement le benchmark, dont le ratio de Sharpe ($-0{,}316$ contre $-0{,}304$ publié) est reproduit. Une fois déduit un coût de 0,5\,\% sur le volume échangé, les rendements à rééquilibrage quotidien deviennent négatifs, tout en restant supérieurs à celui du benchmark pour L et NZ. Seule la stratégie NZ rééquilibrée chaque semaine avec la cible Rup bat à la fois le benchmark et le placement sans risque après coûts ($+13{,}0$\,\% par an, Sharpe 0,52). La stratégie LS n'est pas reproduite, très probablement en raison d'une contrainte d'exposition non documentée dans l'article. Les prolongements montrent qu'intégrer les coûts dans un programme à horizon d'un jour fige le portefeuille sans résoudre le problème, et que la VaR historique sous-estime le risque des portefeuilles les plus flexibles.
+
+En définitive, le message central de l'article est confirmé: le risque propre à chaque État suffit pour que la diversification des CDS souverains réduise le risque extrême, y compris en crise. Sa traduction en gestion active rentable dépend en revanche fortement du traitement des coûts de transaction, que l'article ne documente pas.
+
+\section*{Limites}
+
+\begin{itemize}
+  \item Le benchmark utilisé (indice DS Europe Sovereign 5Y CDS) n'est pas celui de l'article, et sa composition change brutalement le 13/01/2012. Son rendement n'est donc pas directement comparable à celui de l'indice publié.
+  \item Le code des auteurs n'étant pas disponible, plusieurs choix d'implémentation ont dû être déduits: traitement des coûts, solveur, contraintes de la stratégie LS. Les écarts de gestion active ne peuvent être attribués avec certitude à l'une ou l'autre de ces sources.
+  \item Les programmes linéaires admettent souvent plusieurs solutions optimales. La rotation mesurée dépend donc en partie du solveur, ce qui affecte le niveau des coûts.
+  \item Comme l'article, ce Travail mesure le rendement par la variation logarithmique du spread et conserve les cotations figées de Datastream.
+\end{itemize}
+
+\section*{Perspectives}
+
+Les deux prolongements étudiés ouvrent chacun une piste d'amélioration de la méthodologie.
+\begin{enumerate}
+  \item \textbf{Coûts de transaction.} Rendre l'horizon du programme cohérent avec les coûts, en amortissant le coût d'une réallocation sur la durée de détention prévue, ou en adoptant un modèle multi-périodes de programmation stochastique, comme le suggèrent les auteurs. Une pénalisation de la rotation permettrait en outre de choisir, parmi les solutions optimales équivalentes, celle qui modifie le moins le portefeuille.
+  \item \textbf{Backtesting.} Compléter le test de Kupiec par un test d'indépendance des dépassements, et utiliser le backtesting comme critère de choix des scénarios: pondération exponentielle des observations récentes ou simulation à partir d'un modèle à queues épaisses, afin de réduire l'erreur d'estimation de la CVaR.
+\end{enumerate}

@@ -1,0 +1,9 @@
+% ================================================================ RÉSUMÉ
+Ce Travail étudie l'article de Consiglio, Lotfi et Zenios (2018), consacré à la diversification de portefeuilles de contrats d'échange sur défaut (CDS) souverains européens. L'article montre que, malgré l'importance des facteurs communs dans la dynamique des spreads, la part de risque propre à chaque État suffit pour que la diversification géographique réduise le risque extrême. Il construit pour cela des portefeuilles minimisant la Conditional Value-at-Risk sous trois profils d'investisseurs, tient compte des changements de régime de la crise de la zone euro et évalue une gestion active de 2010 à 2016.
+
+Après une présentation accessible de l'article, ce Travail réplique l'ensemble des tests et modèles en Python, sur les données Datastream originales. Les tests de ruptures structurelles sont reproduits: les 71 ruptures pays par pays sont retrouvées au jour ouvré près, et les quatre dates de régimes communs sont identiques. Les frontières efficientes confirment que la diversification améliore le couple rendement--risque dans tous les régimes et pour toutes les stratégies.
+
+La gestion active est reproduite \emph{avant} coûts de transaction: 10,6\,\% par an contre 10,35\,\% publiés pour la stratégie couverte. Elle devient en revanche déficitaire une fois déduit un coût de 0,5\,\% sur un rééquilibrage quotidien, sauf pour la stratégie couverte rééquilibrée chaque semaine. Deux prolongements complètent l'analyse: l'intégration des coûts de transaction au programme d'optimisation, qui fige le portefeuille, et le backtesting de la Value-at-Risk, qui révèle une sous-estimation du risque des portefeuilles les plus flexibles.
+
+\vspace{0.5cm}
+\noindent\textbf{Mots-clés}: CDS souverains, diversification, CVaR, analyse moyenne--risque, ruptures structurelles, Bai--Perron, réplication, coûts de transaction, backtesting.

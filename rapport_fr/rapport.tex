@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\input{preambule}
+\usepackage[round,authoryear]{natbib}
+
+\begin{document}
+
+% ================================================================ page de titre
+\begin{titlepage}
+\newgeometry{left=2.6cm,right=2.6cm,top=2.2cm,bottom=2.2cm}
+\centering
+\includegraphics[height=1.45cm]{um6p.png}\hfill\includegraphics[height=1.75cm]{abs.png}\\[0.35cm]
+\noindent\textcolor{um6pred}{\rule{0.5\linewidth}{1pt}}\textcolor{absgold}{\rule{0.5\linewidth}{1pt}}\\[1.3cm]
+{\large\bfseries UNIVERSITÉ MOHAMMED VI POLYTECHNIQUE}\\[0.15cm]
+{\large Africa Business School (ABS)}\\[0.15cm]
+{Master in Financial Engineering}\\[2.6cm]
+{Projet de recherche}\\[0.35cm]
+\textcolor{um6pred}{\rule{3.2cm}{0.6pt}}\\[1cm]
+{\fontsize{24}{30}\selectfont\bfseries Diversification de portefeuilles\\[0.15cm] de CDS souverains\par}
+\vspace{0.5cm}
+{\large Lecture, vulgarisation et réplication de\\ Consiglio, Lotfi et Zenios (2018)\par}
+\vspace{0.8cm}
+\textcolor{absgold}{\rule{3.2cm}{0.6pt}}\\[2.2cm]
+\begin{tabular}{r@{\hspace{0.6cm}}l}
+\textbf{Étudiant :} & Idelchoi Bénice KOTANNOU \\[0.1cm]
+\textbf{Cours :} & Portfolio Management \\[0.1cm]
+\textbf{Professeur :} & Noureddine KOUAISSAH \\
+ & {\small Africa Business School, UM6P} \\[0.1cm]
+\textbf{Programme :} & Master of Science in Financial Engineering \\[0.1cm]
+\textbf{Année académique :} & 2026--2027 \\
+\end{tabular}
+\vfill
+\noindent\textcolor{um6pred}{\rule{0.5\linewidth}{1pt}}\textcolor{absgold}{\rule{0.5\linewidth}{1pt}}\\[0.5cm]
+Novembre 2026
+\restoregeometry
+\end{titlepage}
+
+% ================================================================ résumé
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\input{chapitres/resume}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\input{chapitres/00_introduction}
+\input{chapitres/01_cadre}
+\input{chapitres/02_article}
+\input{chapitres/04_methodo}
+\input{chapitres/05_resultats}
+\input{chapitres/06_prolongements}
+\input{chapitres/08_conclusion}
+
+\input{chapitres/99_biblio}
+
+\appendix
+\input{chapitres/annexes}
+
+\end{document}

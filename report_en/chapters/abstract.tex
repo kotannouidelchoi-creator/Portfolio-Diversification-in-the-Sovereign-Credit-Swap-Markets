@@ -1,0 +1,9 @@
+% ================================================================ ABSTRACT
+This report studies the article by Consiglio, Lotfi and Zenios (2018) on the diversification of portfolios of European sovereign credit default swaps (CDS). The article shows that, despite the weight of common factors in spread dynamics, the share of risk specific to each sovereign is large enough for geographical diversification to reduce extreme risk. To do so, it builds portfolios that minimise the Conditional Value-at-Risk for three investor profiles, accounts for the regime changes of the euro-area crisis and evaluates an active management strategy from 2010 to 2016.
+
+After an accessible presentation of the article, this report replicates all of its tests and models in Python on the original Datastream data. The structural break tests are reproduced: the 71 country-level breaks are recovered within one business day, and the four common regime dates are identical. The efficient frontiers confirm that diversification improves the risk--return trade-off in every regime and for every strategy.
+
+Active management is reproduced \emph{before} transaction costs: 10.6\,\% per year against 10.35\,\% published for the hedged strategy. It becomes loss-making once a 0.5\,\% cost is deducted from daily rebalancing, except for the hedged strategy rebalanced weekly. Two extensions complete the analysis: integrating transaction costs into the optimisation programme, which freezes the portfolio, and backtesting the Value-at-Risk, which reveals that the risk of the most flexible portfolios is underestimated.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords}: sovereign CDS, diversification, CVaR, mean--risk analysis, structural breaks, Bai--Perron, replication, transaction costs, backtesting.

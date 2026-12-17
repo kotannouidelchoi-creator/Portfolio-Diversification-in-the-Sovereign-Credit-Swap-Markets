@@ -1,0 +1,32 @@
+% ================================================================ CHAPTER 1: INTRODUCTION
+\chapter{General introduction}
+\label{ch:intro}
+
+\section{Context}
+
+Between 2009 and 2013, the euro-area sovereign debt crisis was a reminder that the default risk of a developed country could be abruptly repriced by markets. The credit default swap (CDS) then became the reference instrument to measure, transfer and trade this risk. Its price, the \emph{spread}, became an indicator followed day by day by portfolio managers, regulators and the financial press. The Greek episode is the most striking illustration: the annual premium required to insure five years of Greek debt exceeded 14,900 basis points, close to 150\,\% of notional, before the contract stopped trading in February 2012.
+
+The CDS literature is abundant, but it has focused on contract \emph{valuation} and on the \emph{determinants} of spreads: global factors, liquidity, transmission across markets. It has paid much less attention to the question that matters directly to a portfolio manager: \emph{how should several sovereign CDS be combined in a single portfolio, and does this combination reduce risk?} This is the subject of the article by \citet{CLZ2018}, published in the \emph{Annals of Operations Research}, which this report presents and replicates.
+
+\section{Research question}
+
+A large part of sovereign spread fluctuations is attributed to factors common to all sovereigns: global risk aversion, equity market volatility and dollar funding conditions. If these factors explained all variations, all spreads would move together. A portfolio of several CDS would then be no less risky than a single CDS, and diversification would be pointless. Empirical studies show, however, that a share of spread variance, between 4\,\% and 43\,\% depending on the country and horizon, is specific to each sovereign. The question is whether this share is large enough for diversification to be useful.
+
+The research question of the article, and therefore of this report, can be stated as follows:
+
+\begin{quote}
+\emph{Is the share of risk specific to each sovereign large enough for a geographically diversified portfolio of sovereign CDS to offer a better return--extreme risk trade-off than a concentrated portfolio, and does this advantage survive regime changes and active management subject to transaction costs?}
+\end{quote}
+
+This question breaks down into three sub-questions, answered in turn by the results of chapter~\ref{ch:resultats} and by the conclusion:
+\begin{enumerate}[label=(Q\arabic*)]
+  \item \textbf{Regimes.} Do sovereign CDS markets go through distinct regimes, and are these regimes common to the different sovereigns?
+  \item \textbf{Static diversification.} For a given expected return, does a portfolio combining countries from different groups have a lower extreme risk (measured by the CVaR) than a portfolio restricted to a single group, and does this hold in every regime?
+  \item \textbf{Active management.} Do portfolios re-optimised every day over a rolling window, and subject to transaction costs, beat the market index and the risk-free asset?
+\end{enumerate}
+
+Extreme risk is measured by the Conditional Value-at-Risk (CVaR), defined in chapter~\ref{ch:cadre}, rather than by the variance, because the distribution of spread changes is strongly skewed and fat-tailed.
+
+\section{Outline}
+
+Chapter~\ref{ch:cadre} sets out the conceptual framework: how CDS work, risk measures, mean--risk analysis, structural breaks and performance measures. Chapter~\ref{ch:article} presents the article in plain language. Chapter~\ref{ch:methodo} describes the data and the replication methodology. Chapter~\ref{ch:resultats} reports the results and compares them with those of the article. Chapter~\ref{ch:prolongements} presents two extensions: integrating transaction costs into the optimisation and backtesting the Value-at-Risk. Chapter~\ref{ch:conclusion} concludes. The appendices gather detailed tables, the preliminary validation of the code on simulated data and a user guide for the code.

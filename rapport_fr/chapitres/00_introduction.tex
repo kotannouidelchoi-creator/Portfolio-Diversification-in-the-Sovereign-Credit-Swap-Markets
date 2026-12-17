@@ -1,0 +1,32 @@
+% ================================================================ CHAPITRE 1 : INTRODUCTION GÉNÉRALE
+\chapter{Introduction générale}
+\label{ch:intro}
+
+\section{Contexte}
+
+La crise de la dette souveraine de la zone euro a rappelé, entre 2009 et 2013, qu'un État d'un pays développé pouvait voir son risque de défaut réévalué brutalement par les marchés. Le contrat d'échange sur défaut, ou \emph{credit default swap} (CDS), s'est alors imposé comme l'instrument de référence pour mesurer, transférer et négocier ce risque. Son prix, le \emph{spread}, est devenu un indicateur suivi au jour le jour par les gérants, les régulateurs et la presse financière. L'épisode grec en est l'illustration la plus frappante: la prime annuelle exigée pour assurer cinq ans de dette hellénique a dépassé 14\,900 points de base, soit près de 150\,\% du nominal, avant que le contrat ne cesse de coter en février 2012.
+
+La littérature consacrée aux CDS est abondante, mais elle s'est concentrée sur la \emph{valorisation} des contrats et sur les \emph{déterminants} des spreads: facteurs globaux, liquidité, transmission entre marchés. Elle a beaucoup moins étudié la question qui intéresse directement le gérant de portefeuille: \emph{comment combiner plusieurs CDS souverains au sein d'un même portefeuille, et cette combinaison réduit-elle le risque?} C'est l'objet de l'article de \citet{CLZ2018}, publié dans les \emph{Annals of Operations Research}, que ce Travail présente et réplique.
+
+\section{Problématique}
+
+Une partie importante des fluctuations des spreads souverains est attribuée à des facteurs communs à tous les États: l'aversion mondiale pour le risque, la volatilité des marchés d'actions et les conditions de financement en dollars. Si ces facteurs expliquaient la totalité des variations, tous les spreads évolueraient de concert. Un portefeuille de plusieurs CDS ne serait alors pas moins risqué qu'un CDS isolé, et la diversification serait vaine. Les études empiriques montrent cependant qu'une part de la variance des spreads, comprise selon les pays et les horizons entre 4\,\% et 43\,\%, est propre à chaque État. Toute la question est de savoir si cette part suffit à rendre la diversification utile.
+
+La problématique de l'article, et donc de ce Travail, peut se formuler ainsi:
+
+\begin{quote}
+\emph{La part de risque propre à chaque État est-elle suffisante pour qu'un portefeuille de CDS souverains diversifié géographiquement offre un meilleur couple rendement--risque extrême qu'un portefeuille concentré, et cet avantage résiste-t-il aux changements de régime et à une gestion active soumise à des coûts de transaction?}
+\end{quote}
+
+Cette problématique se décompose en trois questions, auxquelles répondent successivement les résultats du chapitre~\ref{ch:resultats} et la conclusion:
+\begin{enumerate}[label=(Q\arabic*)]
+  \item \textbf{Les régimes.} Les marchés de CDS souverains traversent-ils des régimes distincts, et ces régimes sont-ils communs aux différents États?
+  \item \textbf{La diversification statique.} À rendement espéré donné, un portefeuille réunissant des pays de groupes différents présente-t-il un risque extrême (mesuré par la CVaR) plus faible qu'un portefeuille limité à un seul groupe, et ce dans chaque régime?
+  \item \textbf{La gestion active.} Des portefeuilles optimisés chaque jour sur une fenêtre glissante, et soumis à des coûts de transaction, font-ils mieux que l'indice de marché et que le placement sans risque?
+\end{enumerate}
+
+Le risque extrême est mesuré par la Conditional Value-at-Risk (CVaR), définie au chapitre~\ref{ch:cadre}, plutôt que par la variance, parce que la distribution des variations de spread est fortement asymétrique et à queues épaisses.
+
+\section{Organisation du document}
+
+Le chapitre~\ref{ch:cadre} pose le cadre conceptuel: fonctionnement des CDS, mesures de risque, analyse moyenne--risque, ruptures structurelles et mesures de performance. Le chapitre~\ref{ch:article} présente et vulgarise l'article. Le chapitre~\ref{ch:methodo} décrit les données et la méthodologie de la réplication. Le chapitre~\ref{ch:resultats} expose les résultats et les compare à ceux de l'article. Le chapitre~\ref{ch:prolongements} présente deux prolongements: l'intégration des coûts de transaction à l'optimisation et le backtesting de la Value-at-Risk. Le chapitre~\ref{ch:conclusion} conclut. Les annexes regroupent les tableaux détaillés, la validation préalable du code sur données simulées et un guide d'utilisation du code.

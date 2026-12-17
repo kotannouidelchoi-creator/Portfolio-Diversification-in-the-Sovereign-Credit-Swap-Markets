@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+venv/
+.venv/
+
+# Données Datastream (licence payante) : ne pas publier
+data/*.xlsx
+data/*.csv
+
+# Cache de calcul (fichiers lourds)
+outputs/*.pkl

@@ -1,0 +1,106 @@
+% ================================================================ CHAPTER 6: EXTENSIONS
+\chapter{Extensions}
+\label{ch:prolongements}
+
+Chapter~\ref{ch:resultats} revealed two limitations of the dynamic implementation of the models. First, transaction costs absorb the whole gross return when they are charged on a portfolio re-optimised every day without taking them into account. Second, the CVaR is estimated over a 500-day window, and nothing guarantees that the risk announced by the model matches the risk actually incurred. This chapter examines these two points: integrating costs into the optimisation programme (section~\ref{sec:prol-couts}) and backtesting the Value-at-Risk (section~\ref{sec:prol-var}).
+
+% ----------------------------------------------------------------
+\section{Integrating transaction costs into the optimisation}
+\label{sec:prol-couts}
+
+\subsection{Formulation}
+
+In the replication, programmes (\ref{eq:L}) to (\ref{eq:NZ}) are solved without costs, and the cost of reallocation is charged afterwards. The previous day's optimal portfolio therefore plays no role in the day's decision, and the optimiser may change portfolio for a tiny CVaR gain. The variant studied here builds the cost into the programme, relative to the previous day's positions, as the linear programming formulation of chapter~\ref{ch:cadre} allows.
+
+In addition to the data and variables of table~\ref{tab:notations}, the programme involves:
+\begin{itemize}
+  \item $\hat x^+,\ \hat x^-\in\R^n$: long and short positions held the previous day (data; zero on the first day);
+  \item $c=0.005$: proportional cost per unit of notional traded;
+  \item $b^+,\ b^-\in\R^n_+$: amounts \emph{bought} on each leg (increase in long and short positions);
+  \item $v^+,\ v^-\in\R^n_+$: amounts \emph{sold back} on each leg (decrease in positions);
+  \item $C = 100\,c\;e_n^\top(b^+ + v^+ + b^- + v^-)$: total reallocation cost, in percentage points of the endowment.
+\end{itemize}
+For strategy NZ, the programme reads:
+\begin{equation}
+\begin{aligned}
+  \min_{x^\pm,\,b^\pm,\,v^\pm\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.t.}\quad & u_s \ge -r_s^\top x^+ + r_s^\top x^- + C - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x^+ - \mu^\top x^- - C \ge \bar\mu, \\
+  & x^+ - b^+ + v^+ = \hat x^+, \qquad x^- - b^- + v^- = \hat x^-, \\
+  & b^+,\ v^+,\ b^-,\ v^- \ge 0, \\
+  & e_n^\top x^+ = 1, \qquad e_n^\top x^- = 1, \\
+  & 0 \le x^+_i \le 1, \quad 0 \le x^-_i \le 1, && i=1,\dots,n .
+\end{aligned}
+\label{eq:NZ-couts}
+\end{equation}
+The balance equations $x^\pm - b^\pm + v^\pm = \hat x^\pm$ split the change in each position into a purchase and a sale. Since the cost is minimised, one of the two variables is zero at the optimum, and $e_n^\top(b^+ + v^+ + b^- + v^-)$ equals the volume $\mathcal V_t$ defined in chapter~\ref{ch:methodo}. The cost reduces the return of each scenario and the expected return: a reallocation is retained only if it improves the CVaR net of its cost. The L and LS variants are obtained by replacing the budget constraints with those of programmes (\ref{eq:L}) and (\ref{eq:LS}) (with $x^-=\hat x^-=0$ for L). The programme remains linear. The targets $R_{min}$, $R_{mid}$, Rup and $R_{max}$ are computed each day on the frontier without costs, as in the replication; when a target is no longer attainable once the cost is deducted, the maximum net return portfolio is retained.
+
+\subsection{Results}
+
+Table~\ref{tab:variant} compares, for each strategy and target with daily rebalancing, the replication (costs deducted ex post) and the variant (costs built into the programme).
+
+\begin{table}[H]
+\centering\small
+\caption{Costs deducted ex post (replication) and costs built into the linear programme (variant), daily rebalancing: Sharpe ratio, annualised return (\%), total volume traded over the period (in units of endowment) and average number of assets.}
+\label{tab:variant}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_variant_cost_in_lp}\end{adjustbox}
+\end{table}
+
+The effect on traded volume is massive. Over the test period, it is divided by 7 for L at $R_{min}$ (from 32 to 4.7 units of endowment), by more than 100 for NZ at $R_{mid}$ (from 357 to 3) and by nearly 1,500 for LS at $R_{mid}$ (from 1,471 to 1). The effect on performance, by contrast, is mixed:
+\begin{itemize}
+  \item the variant \textbf{improves} the Sharpe ratio of L at $R_{min}$ ($-0.42$ to $-0.28$), of NZ at $R_{mid}$ ($-0.79$ to $-0.51$) and of LS at all targets (from $-0.81$ to $-0.45$ for $R_{min}$; from $-1.33$ to $-0.80$ for $R_{mid}$);
+  \item it \textbf{worsens} that of L at the $R_{mid}$, Rup and $R_{max}$ targets (for $R_{mid}$, from $+0.04$ to $-0.69$) and of NZ at Rup ($-0.12$ to $-0.51$);
+  \item for NZ at $R_{min}$, the annualised return goes from $-32.5$\,\% to $-0.2$\,\%, and the Sharpe ratio from $-4.61$ to $-0.71$. The portfolio stays on the same zero position instead of changing it every day. This ratio is closer to that of the article ($-0.50$) than that of the strict replication.
+\end{itemize}
+
+Figure~\ref{fig:variant} shows the cumulative wealth of both versions for the $R_{mid}$ target of each strategy, together with the benchmark.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_variant_cost_in_lp.pdf}
+\caption{Cumulative wealth (base 100), $R_{mid}$ target, daily rebalancing: costs deducted ex post (replication), costs built into the programme (variant) and benchmark. (a) Strategy L, (b) strategy LS, (c) strategy NZ.}
+\label{fig:variant}
+\end{figure}
+
+For strategy L (panel a), the replication captures the 2011 rise in spreads (wealth above 400), whereas the variant tracks the benchmark closely until the end of 2011 without benefiting from that rise. The variant ends at 23, against 81 for the replication and 6 for the benchmark. For LS (panel b), the variant avoids the ruin of the replication, but its path, that of a single-asset portfolio held over the whole period, joins that of the benchmark from 2013 and ends around 7. For NZ (panel c), the variant ends at 40, against 30 for the replication; both paths stay above the benchmark after January 2012.
+
+\subsection{Interpretation}
+
+The mechanism is as follows. The horizon of the model is one day: the expected gain from a reallocation is measured in average daily return, i.e.\ a few hundredths to a few tenths of a percentage point. A round trip costs $2\times0.5\,\%=1\,\%$ of the amount traded, which almost always exceeds this gain. Once built, the portfolio is therefore almost never changed: it \textbf{freezes}. For the LS portfolios, the variant even degenerates into a single asset (average number of assets equal to 1). Performance then depends on the initial portfolio, chosen on the basis of the first 500 days. This is no longer active management.
+
+This extension yields two lessons. The first concerns the article: its portfolios evolve over time, and weekly rebalancing improves performance there ``thanks to lower costs'', which rules out that it built costs in this way. The second is methodological: building costs into a one-day-horizon programme amounts to overweighting them. A consistent formulation would amortise the cost over the expected holding period, for instance by dividing it by the number of days between two rebalancings, or would move to a multi-period model, as the authors suggest.
+
+% ----------------------------------------------------------------
+\section{Backtesting the Value-at-Risk}
+\label{sec:prol-var}
+
+\subsection{Procedure}
+
+Every day, the model announces the risk of the portfolio it builds. Backtesting checks that this announced risk matches the risk actually incurred. On each test day $t$, the 95\,\% VaR of the portfolio held, $\text{VaR}_t$, is estimated as the 95\,\% quantile of the 500 losses $L_s=-r_s^\top x_t$ of the window. An \emph{exceedance} is counted when the loss realised the next day exceeds this VaR. If the model is correct, exceedances are Bernoulli draws with probability $p=0.05$, and their number $x$ over $N=1{,}442$ days follows a binomial distribution $\mathcal B(N,p)$, with expectation 72. The 95\,\% binomial fluctuation interval is [56, 89].
+
+The test of \citet{Kupiec1995} compares the observed frequency $\hat p=x/N$ with the theoretical frequency $p$ through the likelihood ratio
+\[
+  \text{LR} = -2\ln\!\left[\frac{(1-p)^{N-x}\,p^{x}}{(1-\hat p)^{N-x}\,\hat p^{x}}\right],
+\]
+which asymptotically follows a $\chi^2$ distribution with one degree of freedom under the hypothesis $\hat p = p$ (5\,\% critical value: 3.84). Table~\ref{tab:var} gives the results for the twelve portfolios with daily rebalancing.
+
+\begin{table}[H]
+\centering\small
+\caption{Backtesting the 95\,\% historical VaR, daily rebalancing: number and rate of exceedances, 95\,\% binomial interval and Kupiec test.}
+\label{tab:var}
+\begin{adjustbox}{max width=0.9\linewidth}\tabfile{tab_var_backtest}\end{adjustbox}
+\end{table}
+
+\subsection{Results and interpretation}
+
+The historical VaR is \textbf{well calibrated} for the four portfolios of strategy L and for the extreme portfolios ($R_{min}$ and $R_{max}$) of LS and NZ. Exceedance rates range from 4.6\,\% to 5.5\,\%, the numbers of exceedances (66 to 80) remain within the binomial interval, and the Kupiec test does not reject (p-values from 0.35 to 0.82).
+
+It \textbf{underestimates the risk} of the intermediate portfolios of the strategies that sell protection: LS at $R_{mid}$ (104 exceedances, 7.2\,\%) and at Rup (100, 6.9\,\%), NZ at $R_{mid}$ (102, 7.1\,\%), rejected at the 1\,\% level, and NZ at Rup (89, 6.2\,\%), rejected at the 5\,\% level. The NZ portfolio at $R_{min}$, with zero exposure, has by construction no exceedance; the test is not defined there.
+
+The poorly calibrated portfolios are those for which the optimiser has the most freedom: long and short positions on eighteen countries, under a return constraint. It then exploits the peculiarities of the 500-day sample, and the in-sample risk underestimates the out-of-sample risk. This is the manifestation of \emph{estimation error}: with $\alpha=0.95$, the empirical CVaR rests on only the 25 worst days of the window. This result echoes the course's warning about the historical method, which is unreliable at high confidence levels. It suggests enriching the scenarios, by exponentially weighting recent observations or by simulating from a fat-tailed model, rather than relying on historical returns alone.
+
+% ----------------------------------------------------------------
+\section{Summary}
+
+Both extensions lead to the same diagnosis. The static framework of the article is sound: diversification reduces the CVaR in every regime, and the historical VaR is reliable for simple portfolios. Its dynamic implementation, however, runs into two difficulties that the article does not discuss: the cost of daily rebalancing, which a naive integration into the programme does not solve, and the estimation error of risk for the most flexible portfolios.

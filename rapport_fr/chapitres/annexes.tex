@@ -1,0 +1,82 @@
+% ================================================================ ANNEXES
+\chapter{Tableaux complémentaires}
+\label{an:tableaux}
+
+Cette annexe regroupe les tableaux détaillés dont les chapitres~\ref{ch:resultats} et~\ref{ch:prolongements} présentent la synthèse.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Moments des rendements par régime commun: réplication et article (Tableaux 6 et 7). Moyenne, écart-type, maximum et minimum en \% par jour.}
+\label{tab:an-moments}
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.88\textheight}\tabfile{tab67_moments_common_regimes}\end{adjustbox}
+\end{table}
+
+\begingroup\small
+\tabfile{tab_bp_dates}
+\endgroup
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Ruptures de Bai--Perron par pays et largeur moyenne des intervalles de confiance à 95\,\% de \citet{Bai1997}.}
+\label{tab:an-bpci}
+\begin{adjustbox}{max width=\linewidth}\tabfile{tab_bai_perron_breaks}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Moments des rendements dans les régimes propres à chaque pays (équivalent des Tableaux 3 à 5 de l'article).}
+\label{tab:an-345}
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.9\textheight}\tabfile{tab345_moments_country_regimes}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Extrémités de toutes les frontières efficientes: CVaR et rendement espéré en $R_{min}$ et en $R_{max}$, nombre moyen d'actifs.}
+\label{tab:an-front}
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.88\textheight}\tabfile{tab_frontier_endpoints}\end{adjustbox}
+\end{table}
+
+% ----------------------------------------------------------------
+\chapter{Validation préalable du code sur données simulées}
+\label{an:simulation}
+
+Avant de recevoir les données Datastream, le code a été développé et validé sur des données simulées. Les spreads quotidiens des 18 pays ont été générés sur la période commune avec les caractéristiques suivantes:
+\begin{itemize}
+  \item trois régimes délimités par les dates de l'article (25/11/2010 et 25/02/2013), qui constituent donc les \emph{vraies} ruptures de la simulation;
+  \item dans chaque régime, des lois marginales de Johnson SU ajustées sur l'asymétrie et la kurtosis des Tableaux 6 et 7, avec une moyenne et un écart-type égaux aux valeurs publiées;
+  \item une dépendance de type copule gaussienne à deux facteurs, l'un commun et corrélé aux chocs d'un VSTOXX simulé, l'autre régional.
+\end{itemize}
+
+Cet exercice a servi à vérifier la correction des algorithmes. Il a aussi produit un résultat méthodologique, utilisé à la section~\ref{sec:res-qp}. Le tableau~\ref{tab:sim} donne les ruptures communes estimées sur ces données.
+
+\begin{table}[H]
+\centering\small
+\caption{Test de Qu--Perron sur données simulées dont les vraies ruptures sont connues (25/11/2010 et 25/02/2013).}
+\label{tab:sim}
+\begin{tabular}{lllll}
+\toprule
+Variable testée & Rupture 1 & IC à 95\,\% & Rupture 2 & IC à 95\,\% \\
+\midrule
+Rendements & 29/11/2010 & [29/11/2010, 01/12/2010] & 21/02/2013 & [14/02/2013, 25/02/2013] \\
+Niveaux & 15/04/2011 & [14/04/2011, 15/04/2011] & 11/06/2013 & [07/06/2013, 12/06/2013] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur les rendements, le test retrouve les vraies ruptures à quelques jours près, et le BIC sélectionne deux ruptures. Sur les niveaux, il les situe à cinq et trois mois des vraies dates, avec des intervalles de confiance de quelques jours qui excluent les vraies dates, et le BIC sélectionne le nombre maximal de ruptures. De même, le test de Bai--Perron pays par pays appliqué aux niveaux trouvait des ruptures propres à chaque pays, éloignées de 35 à 342 jours de la vraie rupture commune de 2010, alors que tous les pays changeaient de régime le même jour. Ces résultats illustrent le phénomène de rupture fallacieuse sur des séries persistantes \citep{Nunes1995}.
+
+Sur données simulées, les stratégies actives perdaient de l'argent même avant coûts, car les rendements simulés n'avaient aucun pouvoir prédictif d'un jour à l'autre. La corrélation en coupe entre la moyenne d'une fenêtre de 500 jours et celle des 20 jours suivants y valait $-0{,}04$, contre $+0{,}05$ sur les données réelles. La performance avant coûts des stratégies sur données réelles provient donc d'une persistance des spreads réels que la simulation ne reproduisait pas.
+
+% ----------------------------------------------------------------
+\chapter{Guide d'utilisation du code}
+\label{an:code}
+
+L'intégralité du code tient dans un seul carnet Jupyter, \texttt{code/Replication\_CDS.ipynb}, dont chaque ligne est commentée; le fichier \texttt{code/Replication\_CDS.py} en est l'export en script Python. Le carnet est organisé en sections: imports (0), paramètres (1), valeurs publiées par l'article (2), chargement des données (3), tests de Bai--Perron et de Qu--Perron (4), programmes linéaires L, LS et NZ (5), gestion active (6), mesures de performance et backtesting de la VaR (7), figures (8), enchaînement des étapes (9), exécution (10) et affichage de chaque tableau et figure du présent document, dans l'ordre (11).
+
+\begin{enumerate}
+  \item Installer les bibliothèques: \texttt{pip install numpy pandas scipy matplotlib openpyxl jinja2}.
+  \item Conserver l'organisation du dossier livré: le carnet dans \texttt{code/}, les exports Datastream \texttt{Idelchoi\_CDS.xlsx} et \texttt{Idelchoi\_benchmark.xlsx} dans \texttt{data/}.
+  \item Exécuter toutes les cellules. Avec \texttt{CACHED = True} (section 10), les calculs longs déjà faits sont réutilisés et tout est régénéré en une minute environ; avec \texttt{CACHED = False}, tout est recalculé (environ 45 minutes). Les sorties sont produites en français (\texttt{outputs/tables/}, \texttt{outputs/figures/}) et en anglais (\texttt{outputs/tables\_en/}, \texttt{outputs/figures\_en/}).
+  \item Recompiler ce document par deux passes de \texttt{pdflatex rapport.tex} pour y intégrer les tableaux et figures régénérés.
+  \item Les paramètres (période, $\alpha$, coûts, fenêtre, nombre maximal de ruptures) se modifient en section 1.
+\end{enumerate}

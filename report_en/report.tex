@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\input{preamble}
+\usepackage[round,authoryear]{natbib}
+
+\begin{document}
+
+% ================================================================ title page
+\begin{titlepage}
+\newgeometry{left=2.6cm,right=2.6cm,top=2.2cm,bottom=2.2cm}
+\centering
+\includegraphics[height=1.45cm]{um6p.png}\hfill\includegraphics[height=1.75cm]{abs.png}\\[0.35cm]
+\noindent\textcolor{um6pred}{\rule{0.5\linewidth}{1pt}}\textcolor{absgold}{\rule{0.5\linewidth}{1pt}}\\[1.3cm]
+{\large\bfseries MOHAMMED VI POLYTECHNIC UNIVERSITY}\\[0.15cm]
+{\large Africa Business School (ABS)}\\[0.15cm]
+{Master in Financial Engineering}\\[2.6cm]
+{Research project}\\[0.35cm]
+\textcolor{um6pred}{\rule{3.2cm}{0.6pt}}\\[1cm]
+{\fontsize{24}{30}\selectfont\bfseries Portfolio diversification\\[0.15cm] in sovereign CDS markets\par}
+\vspace{0.5cm}
+{\large Reading, plain-language summary and replication of\\ Consiglio, Lotfi and Zenios (2018)\par}
+\vspace{0.8cm}
+\textcolor{absgold}{\rule{3.2cm}{0.6pt}}\\[2.2cm]
+\begin{tabular}{r@{\hspace{0.6cm}}l}
+\textbf{Student:} & Idelchoi Bénice KOTANNOU \\[0.1cm]
+\textbf{Course:} & Portfolio Management \\[0.1cm]
+\textbf{Professor:} & Noureddine KOUAISSAH \\
+ & {\small Africa Business School, UM6P} \\[0.1cm]
+\textbf{Programme:} & Master of Science in Financial Engineering \\[0.1cm]
+\textbf{Academic year:} & 2026--2027 \\
+\end{tabular}
+\vfill
+\noindent\textcolor{um6pred}{\rule{0.5\linewidth}{1pt}}\textcolor{absgold}{\rule{0.5\linewidth}{1pt}}\\[0.5cm]
+November 2026
+\restoregeometry
+\end{titlepage}
+
+% ================================================================ abstract
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\input{chapters/abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\input{chapters/00_introduction}
+\input{chapters/01_framework}
+\input{chapters/02_article}
+\input{chapters/04_methodology}
+\input{chapters/05_results}
+\input{chapters/06_extensions}
+\input{chapters/08_conclusion}
+
+\input{chapters/99_references}
+
+\appendix
+\input{chapters/appendices}
+
+\end{document}

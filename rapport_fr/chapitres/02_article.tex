@@ -1,0 +1,98 @@
+% ================================================================ CHAPITRE 2 : L'ARTICLE
+\chapter{L'article étudié: présentation et vulgarisation}
+\label{ch:article}
+
+Ce chapitre restitue l'article de \citet{CLZ2018} de façon accessible à un lecteur sans formation particulière en finance quantitative. La section~\ref{sec:art-idee} en donne l'idée en quelques phrases. Les sections suivantes détaillent la question, les données, la méthodologie étape par étape, les résultats et les limites reconnues par les auteurs.
+
+% ----------------------------------------------------------------
+\section{L'idée de l'article en quelques phrases}
+\label{sec:art-idee}
+
+Un CDS souverain est une assurance contre la faillite d'un État. Son prix, le spread, monte quand le marché juge l'État plus fragile. Les auteurs se demandent s'il est utile de détenir \emph{plusieurs} de ces assurances à la fois (sur la France, l'Italie, la Pologne, etc.) plutôt qu'une seule. Ils examinent si ce mélange réduit le risque de pertes extrêmes, comme la diversification le fait pour un portefeuille d'actions.
+
+La réponse n'est pas évidente: lors d'une crise, presque tous les spreads montent ensemble. Les auteurs montrent pourtant qu'il reste assez de mouvements propres à chaque pays pour que la diversification soit payante. Ils montrent aussi que les marchés traversent des \emph{régimes} successifs (avant, pendant et après la crise de la zone euro) dans lesquels les meilleures combinaisons de pays diffèrent. Enfin, des portefeuilles construits jour après jour avec leur méthode auraient fait mieux, entre 2010 et 2016, que l'indice de référence du marché.
+
+% ----------------------------------------------------------------
+\section{La question de recherche et ses motivations}
+
+La question de l'article est normative: \emph{comment un investisseur devrait-il composer un portefeuille de CDS souverains?} Elle est motivée par cinq constats.
+\begin{enumerate}
+  \item \textbf{Le coût de l'assurance en silo.} Un investisseur qui achète un CDS pour chaque obligation détenue s'assure contre des défauts qui ne se produiront pas tous simultanément. Si les risques ne sont pas parfaitement corrélés, cette approche conduit à une sur-assurance. Une approche en portefeuille est plus économe.
+  \item \textbf{La réglementation européenne.} Depuis 2012, une position nue n'est autorisée que si elle couvre un portefeuille corrélé à la dette de l'État de référence. Le raisonnement en portefeuille devient alors une exigence réglementaire.
+  \item \textbf{La part de risque idiosyncratique.} Même si les facteurs globaux expliquent une grande partie des variations des spreads, une part propre à chaque pays subsiste. Elle est potentiellement diversifiable.
+  \item \textbf{La liquidité du marché.} La standardisation des contrats et le passage partiel à des chambres de compensation ont rendu possible une gestion active de portefeuilles de CDS, pratiquée par plusieurs fonds spéculatifs.
+  \item \textbf{L'existence d'indices.} Les indices de CDS souverains (S\&P/ISDA notamment) fournissent des références (\emph{benchmarks}) auxquelles comparer une stratégie.
+\end{enumerate}
+
+% ----------------------------------------------------------------
+\section{Les données}
+
+Les auteurs utilisent les spreads quotidiens des CDS souverains à cinq ans, maturité la plus liquide, extraits de Datastream, pour dix-neuf pays répartis en quatre groupes:
+\begin{itemize}
+  \item le \textbf{cœur} de la zone euro: France et Allemagne;
+  \item la \textbf{périphérie} de la zone euro: Italie, Irlande, Chypre, Portugal, Espagne et Grèce;
+  \item l'Europe \textbf{centrale, orientale et du Sud-Est} (CESEE): Bulgarie, Croatie, République tchèque, Hongrie, Pologne, Roumanie, Slovaquie et Slovénie;
+  \item les pays \textbf{baltes}: Estonie, Lettonie et Lituanie.
+\end{itemize}
+Les analyses pays par pays utilisent tout l'historique disponible, à partir de décembre 2007. Les analyses en portefeuille portent sur la période commune du 8 octobre 2008 au 18 mars 2016, pendant laquelle tous les pays cotent. Cette période couvre la faillite de Lehman Brothers, la crise de la zone euro et sa résolution. La Grèce est exclue des portefeuilles: son CDS cesse de coter le 22 février 2012, après une ascension du spread à 14\,912\,pb, et son défaut ne peut pas être représenté par des modèles qui n'intègrent pas les événements de crédit. Il reste donc 18 actifs. Les auteurs utilisent en outre l'indice de volatilité VSTOXX, l'indice S\&P/ISDA Eurozone Developed Nation Sovereign CDS comme référence et le taux AAA à trois mois de la zone euro comme taux sans risque.
+
+% ----------------------------------------------------------------
+\section{La méthodologie, étape par étape}
+
+\subsection{Étape 1: détecter les changements de régime pays par pays}
+
+Les auteurs supposent qu'entre deux ruptures, le spread de chaque pays fluctue autour d'une moyenne constante, conformément à l'équation~\eqref{eq:bp}. Ils appliquent le test de \citet{BaiPerron1998} avec au plus cinq ruptures, afin d'éviter le sur-ajustement. Ils l'exécutent sous R au moyen de l'algorithme de programmation dynamique de \citet{BaiPerron2003}. Il en ressort que la France, l'Italie, le Portugal, l'Espagne et Chypre changent de régime à des dates très proches, tandis que l'Allemagne, l'Irlande et la Grèce ont des ruptures qui leur sont propres. Seule l'Allemagne, par exemple, connaît une rupture associée à la faillite de Lehman Brothers. Les auteurs y voient un premier indice de risque idiosyncratique, et donc diversifiable.
+
+\subsection{Étape 2: identifier des régimes communs}
+
+Pour comparer des portefeuilles, il faut un découpage temporel commun à tous les pays. Les auteurs appliquent la version multivariée du test, due à \citet{QuPerron2007}, au système formé par les pays du cœur, de la périphérie et des pays baltes. L'indice VSTOXX sert de régresseur commun, la volatilité étant un déterminant majeur des spreads. Deux ruptures sont identifiées, au 25 novembre 2010 et au 25 février 2013, avec des intervalles de confiance très étroits, de deux à quatre jours. Elles définissent trois régimes: \textbf{I.\ turbulent} (octobre 2008 -- novembre 2010), \textbf{II.\ crise} (novembre 2010 -- février 2013) et \textbf{III.\ post-crise} (février 2013 -- mars 2016). Sur les rendements de spread, les ruptures sont datées du 22 juin 2010 et du 19 mars 2013: au début de la crise, la rupture des rendements précède celle des niveaux d'environ cinq mois.
+
+\subsection{Étape 3: caractériser la distribution des rendements}
+
+Dans chaque régime, les auteurs calculent la moyenne, l'écart-type, l'asymétrie, la kurtosis, le maximum et le minimum des rendements de chaque pays (annexe B de l'article). Les distributions sont nettement asymétriques et leptokurtiques: la kurtosis va d'environ 5 à près de 90, alors qu'elle vaut 3 pour une loi normale. Les moments changent aussi fortement d'un régime à l'autre. Les auteurs en tirent deux conséquences: le modèle moyenne--variance n'est pas adapté, et les portefeuilles optimaux peuvent dépendre du régime.
+
+\subsection{Étape 4: optimiser la CVaR pour trois profils d'investisseurs}
+
+Les portefeuilles minimisent la CVaR à 95\,\% sous une contrainte de rendement espéré minimal, selon le programme linéaire présenté à la section~\ref{sec:mr}. L'ensemble des portefeuilles admissibles dépend du profil de l'investisseur:
+\begin{itemize}
+  \item \textbf{L (positions longues)}: l'investisseur ne fait qu'acheter de la protection, et la somme des allocations vaut 1;
+  \item \textbf{LS (positions longues et courtes non couvertes)}: le spéculateur peut aussi vendre de la protection. Chaque position est limitée à la dotation, et la position nette totale vaut 1;
+  \item \textbf{NZ (positions couvertes, «\,net zéro\,»)}: le teneur de marché vend autant de protection qu'il en achète, avec une somme des positions longues et une somme des positions courtes toutes deux égales à 1.
+\end{itemize}
+Les coûts de transaction sont fixés à 0,5\,\%.
+
+\subsection{Étape 5: tester la diversification de façon statique}
+
+Pour chaque groupe de pays (cœur, périphérie, CESEE, ensemble) et chaque stratégie, les auteurs tracent la frontière efficiente moyenne--CVaR, d'abord sur toute la période, puis régime par régime. La diversification «\,paie\,» si la frontière d'un groupe plus large se situe au-dessus et à gauche de celle d'un groupe plus étroit: même rendement espéré pour moins de risque extrême, ou plus de rendement pour le même risque.
+
+\subsection{Étape 6: tester la gestion active}
+
+Les auteurs simulent enfin la gestion d'un portefeuille réel selon une fenêtre glissante:
+\begin{enumerate}[label=(\roman*)]
+  \item les 500 premiers jours (8 octobre 2008 -- 8 septembre 2010) servent de scénarios;
+  \item on résout le modèle et l'on choisit un portefeuille sur la frontière;
+  \item on avance d'un jour et l'on enregistre le rendement effectivement obtenu;
+  \item on ajoute le jour observé aux scénarios, on retire le plus ancien, et l'on recommence.
+\end{enumerate}
+L'exercice couvre 1\,442 jours, du 9 septembre 2010 au 18 mars 2016. Quatre niveaux d'appétit pour le risque sont étudiés: le portefeuille de CVaR minimale ($R_{min}$), le portefeuille de rendement maximal ($R_{max}$), le milieu $R_{mid}=\tfrac12(R_{min}+R_{max})$ et le point intermédiaire $\tfrac12(R_{mid}+R_{max})$. La performance est mesurée par le rendement annualisé, le ratio de Sharpe et le ratio de Ziemba, et comparée à l'indice S\&P/ISDA et au taux sans risque. Un rééquilibrage hebdomadaire est également testé à la demande d'un rapporteur.
+
+% ----------------------------------------------------------------
+\section{Les résultats de l'article}
+
+\paragraph{La diversification paie.} Les frontières montrent des améliorations au sens de Pareto lorsque l'on passe du cœur à la périphérie et au CESEE, et ces améliorations sont plus marquées encore avec l'ensemble des pays, en particulier pour les stratégies LS et NZ. Le résultat vaut dans les trois régimes, ce qui en constitue un test de robustesse.
+
+\paragraph{Hiérarchie des stratégies.} La stratégie L est la moins efficiente. La stratégie LS atteint les rendements espérés les plus élevés au prix d'un risque élevé. La stratégie NZ domine aux faibles niveaux de risque et permet même une position de risque nul. Cette hiérarchie est stable d'un régime à l'autre.
+
+\paragraph{Dépendance aux régimes.} L'efficacité relative des groupes de pays varie. Avant la crise, CESEE et périphérie apportent des gains comparables. Pendant la crise, l'avantage du CESEE s'estompe. Après la crise, le CESEE domine nettement.
+
+\paragraph{Gestion active.} Pour un appétit moyen pour le risque ($R_{mid}$), les rendements annualisés sont de 5,65\,\% (L) et 10,35\,\% (NZ), contre $-13{,}54$\,\% pour l'indice et 0\,\% pour le placement sans risque. LS perd $-5{,}56$\,\% à $R_{mid}$ mais gagne 5,22\,\% avec une cible plus ambitieuse. Ni la prudence extrême ($R_{min}$) ni la prise de risque maximale ($R_{max}$) ne sont optimales: NZ visant $R_{max}$ termine à $-6{,}88$\,\%. Les portefeuilles détiennent en moyenne 6 (L), 8 (LS) et 15 (NZ) actifs, avec un coefficient de Gini des positions de 0,5. Le rééquilibrage hebdomadaire améliore les ratios de Sharpe de NZ, ce que les auteurs attribuent à la baisse des coûts de transaction.
+
+% ----------------------------------------------------------------
+\section{Les limites reconnues par les auteurs}
+
+Les auteurs signalent trois limites, qu'ils présentent comme des pistes de recherche:
+\begin{enumerate}
+  \item les modèles sont \textbf{mono-périodiques} et ignorent les primes encaissées et les paiements en cas de défaut. Un modèle multi-périodes de programmation stochastique permettrait d'intégrer le défaut et les ruptures de liquidité;
+  \item les \textbf{obligations sous-jacentes} ne sont pas intégrées, alors qu'une gestion intégrée des risques de l'entreprise devrait considérer conjointement obligations et CDS;
+  \item les \textbf{régimes} ne sont pas intégrés aux scénarios d'optimisation: tous les scénarios sont traités de la même façon, quel que soit le régime dont ils proviennent.
+\end{enumerate}

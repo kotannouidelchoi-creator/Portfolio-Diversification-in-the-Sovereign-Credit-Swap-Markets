@@ -1,0 +1,98 @@
+% ================================================================ CHAPTER 3: THE ARTICLE
+\chapter{The article: presentation and plain-language summary}
+\label{ch:article}
+
+This chapter presents the article by \citet{CLZ2018} in a way accessible to a reader without specific training in quantitative finance. Section~\ref{sec:art-idee} gives its idea in a few sentences. The following sections detail the question, the data, the methodology step by step, the results and the limitations acknowledged by the authors.
+
+% ----------------------------------------------------------------
+\section{The idea of the article in a few sentences}
+\label{sec:art-idee}
+
+A sovereign CDS is insurance against the bankruptcy of a state. Its price, the spread, rises when the market considers the state more fragile. The authors ask whether it is useful to hold \emph{several} of these insurance contracts at once (on France, Italy, Poland, etc.) rather than a single one. They examine whether this mix reduces the risk of extreme losses, as diversification does for an equity portfolio.
+
+The answer is not obvious: in a crisis, almost all spreads rise together. The authors nevertheless show that enough country-specific movement remains for diversification to pay off. They also show that markets go through successive \emph{regimes} (before, during and after the euro-area crisis) in which the best combinations of countries differ. Finally, portfolios built day after day with their method would have outperformed the market's reference index between 2010 and 2016.
+
+% ----------------------------------------------------------------
+\section{The research question and its motivation}
+
+The question of the article is normative: \emph{how should an investor build a portfolio of sovereign CDS?} It is motivated by five observations.
+\begin{enumerate}
+  \item \textbf{The cost of insuring in silos.} An investor who buys a CDS for each bond held insures against defaults that will not all occur simultaneously. If risks are not perfectly correlated, this approach leads to over-insurance. A portfolio approach is more economical.
+  \item \textbf{European regulation.} Since 2012, a naked position is allowed only if it hedges a portfolio correlated with the debt of the reference sovereign. Portfolio reasoning then becomes a regulatory requirement.
+  \item \textbf{The idiosyncratic share of risk.} Even if global factors explain a large part of spread variation, a country-specific share remains. It is potentially diversifiable.
+  \item \textbf{Market liquidity.} Contract standardisation and the partial move to central clearing have made active management of CDS portfolios possible, and several hedge funds practise it.
+  \item \textbf{The existence of indices.} Sovereign CDS indices (notably S\&P/ISDA) provide benchmarks against which to compare a strategy.
+\end{enumerate}
+
+% ----------------------------------------------------------------
+\section{Data}
+
+The authors use daily five-year sovereign CDS spreads, the most liquid maturity, taken from Datastream, for nineteen countries split into four groups:
+\begin{itemize}
+  \item the euro-area \textbf{core}: France and Germany;
+  \item the euro-area \textbf{periphery}: Italy, Ireland, Cyprus, Portugal, Spain and Greece;
+  \item \textbf{Central, Eastern and South-Eastern Europe} (CESEE): Bulgaria, Croatia, Czech Republic, Hungary, Poland, Romania, Slovakia and Slovenia;
+  \item the \textbf{Baltic} countries: Estonia, Latvia and Lithuania.
+\end{itemize}
+Country-level analyses use the full available history, starting in December 2007. Portfolio analyses cover the common period from 8 October 2008 to 18 March 2016, during which all countries trade. This period covers the Lehman Brothers bankruptcy, the euro-area crisis and its resolution. Greece is excluded from the portfolios: its CDS stops trading on 22 February 2012, after the spread climbed to 14,912\,bp, and its default cannot be represented by models that do not include credit events. This leaves 18 assets. The authors also use the VSTOXX volatility index, the S\&P/ISDA Eurozone Developed Nation Sovereign CDS index as benchmark and the three-month euro-area AAA rate as the risk-free rate.
+
+% ----------------------------------------------------------------
+\section{The methodology, step by step}
+
+\subsection{Step 1: detecting regime changes country by country}
+
+The authors assume that between two breaks, each country's spread fluctuates around a constant mean, as in equation~\eqref{eq:bp}. They apply the test of \citet{BaiPerron1998} with at most five breaks, to avoid over-fitting. They run it in R using the dynamic programming algorithm of \citet{BaiPerron2003}. France, Italy, Portugal, Spain and Cyprus change regime at very close dates, while Germany, Ireland and Greece have breaks of their own. Only Germany, for instance, has a break associated with the Lehman Brothers bankruptcy. The authors see this as a first sign of idiosyncratic, and therefore diversifiable, risk.
+
+\subsection{Step 2: identifying common regimes}
+
+To compare portfolios, a time partition common to all countries is needed. The authors apply the multivariate version of the test, due to \citet{QuPerron2007}, to the system formed by the core, periphery and Baltic countries. The VSTOXX index serves as common regressor, volatility being a major determinant of spreads. Two breaks are identified, on 25 November 2010 and 25 February 2013, with very narrow confidence intervals of two to four days. They define three regimes: \textbf{I.\ turbulent} (October 2008 -- November 2010), \textbf{II.\ crisis} (November 2010 -- February 2013) and \textbf{III.\ post-crisis} (February 2013 -- March 2016). On spread returns, the breaks are dated 22 June 2010 and 19 March 2013: at the start of the crisis, the return break precedes the level break by about five months.
+
+\subsection{Step 3: characterising the return distribution}
+
+In each regime, the authors compute the mean, standard deviation, skewness, kurtosis, maximum and minimum of each country's returns (appendix B of the article). The distributions are clearly skewed and leptokurtic: kurtosis ranges from about 5 to nearly 90, whereas it equals 3 for a normal distribution. The moments also change strongly from one regime to the next. The authors draw two consequences: the mean--variance model is not appropriate, and optimal portfolios may depend on the regime.
+
+\subsection{Step 4: optimising the CVaR for three investor profiles}
+
+The portfolios minimise the 95\,\% CVaR subject to a minimum expected return, using the linear programme presented in section~\ref{sec:mr}. The set of admissible portfolios depends on the investor profile:
+\begin{itemize}
+  \item \textbf{L (long positions)}: the investor only buys protection, and the allocations sum to 1;
+  \item \textbf{LS (unhedged long and short positions)}: the speculator may also sell protection. Each position is limited to the endowment, and the total net position equals 1;
+  \item \textbf{NZ (hedged positions, ``net zero'')}: the market maker sells as much protection as it buys, with the sum of long positions and the sum of short positions both equal to 1.
+\end{itemize}
+Transaction costs are set at 0.5\,\%.
+
+\subsection{Step 5: testing diversification statically}
+
+For each country group (core, periphery, CESEE, all) and each strategy, the authors trace the mean--CVaR efficient frontier, first over the whole period, then regime by regime. Diversification ``pays'' if the frontier of a broader group lies above and to the left of that of a narrower group: the same expected return for less extreme risk, or more return for the same risk.
+
+\subsection{Step 6: testing active management}
+
+Finally, the authors simulate the management of a real portfolio over a rolling window:
+\begin{enumerate}[label=(\roman*)]
+  \item the first 500 days (8 October 2008 -- 8 September 2010) serve as scenarios;
+  \item the model is solved and a portfolio on the frontier is chosen;
+  \item one day passes and the return actually obtained is recorded;
+  \item the observed day is added to the scenarios, the oldest one is removed, and the process restarts.
+\end{enumerate}
+The exercise covers 1,442 days, from 9 September 2010 to 18 March 2016. Four levels of risk appetite are studied: the minimum-CVaR portfolio ($R_{min}$), the maximum-return portfolio ($R_{max}$), the midpoint $R_{mid}=\tfrac12(R_{min}+R_{max})$ and the intermediate point $\tfrac12(R_{mid}+R_{max})$. Performance is measured by the annualised return, the Sharpe ratio and the Ziemba ratio, and compared with the S\&P/ISDA index and the risk-free rate. Weekly rebalancing is also tested at the request of a referee.
+
+% ----------------------------------------------------------------
+\section{The results of the article}
+
+\paragraph{Diversification pays.} The frontiers show Pareto improvements when moving from the core to the periphery and the CESEE, and these improvements are even more marked with all countries, particularly for the LS and NZ strategies. The result holds in all three regimes, which constitutes a robustness test.
+
+\paragraph{Ranking of the strategies.} The L strategy is the least efficient. The LS strategy reaches the highest expected returns at the price of high risk. The NZ strategy dominates at low risk levels and even allows a zero-risk position. This ranking is stable from one regime to the next.
+
+\paragraph{Regime dependence.} The relative efficiency of country groups varies. Before the crisis, the CESEE and the periphery bring comparable gains. During the crisis, the CESEE advantage fades. After the crisis, the CESEE clearly dominates.
+
+\paragraph{Active management.} For a medium risk appetite ($R_{mid}$), annualised returns are 5.65\,\% (L) and 10.35\,\% (NZ), against $-13.54$\,\% for the index and 0\,\% for the risk-free asset. LS loses $-5.56$\,\% at $R_{mid}$ but gains 5.22\,\% with a more ambitious target. Neither extreme caution ($R_{min}$) nor maximum risk-taking ($R_{max}$) is optimal: NZ targeting $R_{max}$ ends at $-6.88$\,\%. Portfolios hold on average 6 (L), 8 (LS) and 15 (NZ) assets, with a Gini coefficient of positions of 0.5. Weekly rebalancing improves the Sharpe ratios of NZ, which the authors attribute to lower transaction costs.
+
+% ----------------------------------------------------------------
+\section{Limitations acknowledged by the authors}
+
+The authors point out three limitations, which they present as avenues for research:
+\begin{enumerate}
+  \item the models are \textbf{single-period} and ignore premiums collected and payments in case of default. A multi-period stochastic programming model would make it possible to include default and liquidity breakdowns;
+  \item the \textbf{underlying bonds} are not included, whereas enterprise-wide risk management should consider bonds and CDS jointly;
+  \item \textbf{regimes} are not built into the optimisation scenarios: all scenarios are treated in the same way, whatever the regime they come from.
+\end{enumerate}

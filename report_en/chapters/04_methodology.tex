@@ -1,0 +1,232 @@
+% ================================================================ CHAPTER 4: DATA AND METHODOLOGY
+\chapter{Data and methodology}
+\label{ch:methodo}
+
+This chapter describes the data (section~\ref{sec:donnees}), the break tests (section~\ref{sec:met-ruptures}), the optimisation models (section~\ref{sec:met-modeles}), the active management protocol (section~\ref{sec:met-backtest}) and the performance measures (section~\ref{sec:met-perf}). Every choice not documented in the article is flagged and justified.
+
+% ----------------------------------------------------------------
+\section{Data}
+\label{sec:donnees}
+
+\subsection{Sources}
+
+The data come from Datastream, the source used by the article. They consist of two files:
+\begin{itemize}
+  \item \texttt{Idelchoi\_CDS.xlsx}: daily \emph{mid} five-year sovereign CDS spreads (euro-denominated contracts, senior debt) for the nineteen countries, from 1 January 2007 to 4 April 2016;
+  \item \texttt{Idelchoi\_benchmark.xlsx}: the \emph{DS Europe Sovereign 5Y CDS Index} (code DSESV5E) and the VSTOXX (VSTOXXI) at daily frequency, and the three-month zero-coupon rate of the euro-area AAA government curve (EMEBGC3M) at monthly frequency.
+\end{itemize}
+
+Table~\ref{tab:codes} lists the spread series, their Datastream code and their first quotation date.
+
+\begin{table}[H]
+\centering\small
+\caption{CDS spread series used (Datastream codes).}
+\label{tab:codes}
+\begin{tabular}{llll}
+\toprule
+Group & Country & Code & First quotation \\
+\midrule
+Core & France & FRG5EAC & 21/12/2007 \\
+ & Germany & DEG5EAC & 21/12/2007 \\
+Periphery & Italy & ITG5EAC & 14/12/2007 \\
+ & Ireland & IEG5EAC & 08/10/2008 \\
+ & Cyprus & CYG5EAC & 14/12/2007 \\
+ & Portugal & PTG5EAC & 12/02/2008 \\
+ & Spain & ESG5EAC & 14/12/2007 \\
+ & Greece (not in portfolios) & GRG5EAC & 14/12/2007 \\
+CESEE & Bulgaria & BGV5EAC & 29/02/2008 \\
+ & Croatia & HRG5EAC & 29/02/2008 \\
+ & Czech Republic & CZG5EAC & 29/02/2008 \\
+ & Hungary & HUG5EAC & 14/12/2007 \\
+ & Poland & PLG5EAC & 29/02/2008 \\
+ & Romania & ROV5EAC & 29/02/2008 \\
+ & Slovakia & SKV5EAC & 08/10/2008 \\
+ & Slovenia & SIG5EAC & 14/12/2007 \\
+Baltic & Estonia & EEG5EAC & 08/10/2008 \\
+ & Latvia & LVG5EAC & 08/10/2008 \\
+ & Lithuania & LTG5EAC & 29/02/2008 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first quotation dates explain the article's choice of common period: Ireland, Slovakia, Estonia and Latvia only trade from 8 October 2008.
+
+\subsection{Sample construction}
+
+\paragraph{Common period.} Portfolio analyses cover the period from 8 October 2008 to 18 March 2016, during which the 18 retained countries trade. It contains 1,943 business days, i.e.\ 1,942 returns computed with equation~\eqref{eq:rendement}. This number matches exactly the initial 500-day window plus the 1,442 test days of the article, which confirms that the article works on the Datastream business-day calendar, holidays included.
+
+\paragraph{Country samples.} For the country-level break tests, each country's sample is the one in Tables 3 to 5 of the article: from the first date of its first regime to the last date of its last regime, bounded by our data. Our data end on 4 April 2016 instead of 15 April for the CESEE and Baltic countries. This choice matters for Lithuania, which Datastream quotes from 29 February 2008 but which the article only uses from 8 October 2008. For Greece, the sample ends on 22 February 2012: beyond that date, Datastream repeats the last quotation indefinitely (14,904\,bp).
+
+\paragraph{Stale quotes.} When a contract is not quoted on a given day, Datastream carries forward the last known value, which produces a return of exactly zero. The article does not mention this. These series are kept as they are to remain faithful to the article; the extent of the phenomenon and its consequences are examined in chapter~\ref{ch:resultats}.
+
+\paragraph{Benchmark.} The article uses the S\&P/ISDA Eurozone Developed Nation Sovereign CDS index, which our data do not contain. It is replaced by the \emph{DS Europe Sovereign 5Y CDS} index, whose return is defined like that of the countries: $100\ln(I_t/I_{t-1})$, where $I_t$ is the index level. This is the only data difference between the article and this report.
+
+\paragraph{Risk-free rate.} The three-month AAA rate is observed at month end and expressed as an annual percentage ($y_t$). For each day, the last known rate is used and converted into a daily rate by $r^f_t = 100\big[(1+y_t/100)^{1/252}-1\big]$. The rate turns negative from August 2014. Over the test period, the annualised return of the risk-free asset is 0.12\,\%, close to the 0\,\% reported by the article.
+
+% ----------------------------------------------------------------
+\section{Break tests}
+\label{sec:met-ruptures}
+
+\subsection{Country-level Bai--Perron test}
+
+For each country, model~\eqref{eq:bp} is estimated on the spread level. Let $y_1,\dots,y_T$ be the series and $\SSR(i,j)$ the sum of squared residuals of a constant-mean model on the segment $\{i,\dots,j\}$:
+\[
+  \SSR(i,j) = \sum_{t=i}^{j} y_t^2 - \frac{1}{j-i+1}\Big(\sum_{t=i}^{j} y_t\Big)^2 .
+\]
+Thanks to the cumulative sums of $y$ and $y^2$, the matrix of all $\SSR(i,j)$ is computed in $O(T^2)$ operations. Let $V_r(j)$ be the smallest sum of squared residuals attainable by splitting $\{1,\dots,j\}$ into $r+1$ segments of length at least $h$. The dynamic programming recursion is
+\[
+  V_0(j) = \SSR(1,j), \qquad V_r(j) = \min_{k \in [rh,\, j-h]} \big\{ V_{r-1}(k) + \SSR(k+1,j) \big\},
+\]
+and the optimal partition into $m+1$ regimes is obtained by backtracking the minimising arguments from $V_m(T)$. The minimum regime length is $h=\lfloor 0.15\,T\rfloor$, the default value of the \texttt{breakpoints} function of the R software used by the authors. The number of breaks $m\in\{0,\dots,5\}$, limited to five as in the article, minimises the criterion
+\[
+  \text{BIC}(m) = T\ln\!\big(V_m(T)/T\big) + (2m+2)\ln T ,
+\]
+where $2m+2$ counts the $m+1$ means, the $m$ dates and the variance. The 95\,\% confidence interval of each date follows \citet{Bai1997}: for a mean shift $\delta$ and a residual variance $\sigma^2$, its half-width is $11.03\,\sigma^2/\delta^2$ observations, where 11.03 is the 97.5\,\% quantile of the limiting distribution of the estimated date.
+
+\subsection{Qu--Perron test for common breaks}
+
+Consider the system of $k=10$ equations formed by the core, periphery (excluding Greece) and Baltic countries, with the constant and the VSTOXX as common regressors:
+\[
+  s_{i,t} = a_{i,j} + b_{i,j}\,\text{VSTOXX}_t + u_{i,t}, \qquad i=1,\dots,10,\quad T_{j-1}<t\le T_j .
+\]
+For a segment $\{i,\dots,j\}$, the coefficients are estimated by least squares, equation by equation, and the residual covariance matrix $\hat\Sigma_{ij}$ by maximum likelihood. The segment cost is $(j-i+1)\ln\det\hat\Sigma_{ij}$, which is, up to a constant, minus the concentrated Gaussian log-likelihood. The same dynamic programming recursion yields the common breaks. As in the article, $m=2$ is imposed, and the number of breaks chosen by the BIC is reported as a diagnostic. The test is applied to spread levels and to spread returns.
+
+Confidence intervals are obtained by inverting the likelihood ratio \citep{Hansen2000,EoMorley2015}, rather than with the asymptotic distribution of \citet{QuPerron2007} used by the article. The interval contains all candidate dates $\tau$ for which the statistic $\text{LR}(\tau) = \text{cost}(\tau) - \min_\tau \text{cost}(\tau)$ remains below the critical value $-2\ln(1-\sqrt{0.95}) \approx 7.35$.
+
+% ----------------------------------------------------------------
+\section{Optimisation models}
+\label{sec:met-modeles}
+
+The three strategies of the article are three variants of programme~\eqref{eq:lp-cours}. They differ in the possibility of selling protection and in the budget constraint.
+
+\subsection{Common notation}
+
+Table~\ref{tab:notations} defines the parameters and variables common to the three programmes.
+
+\begin{table}[H]
+\centering\small
+\caption{Parameters and variables of programmes (\ref{eq:L}), (\ref{eq:LS}) and (\ref{eq:NZ}).}
+\label{tab:notations}
+\begin{tabular}{lp{11.4cm}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\multicolumn{2}{l}{\emph{Data}} \\
+$n$ & number of sovereign CDS in the portfolio (18 for ``All'', fewer for a group) \\
+$S$ & number of scenarios: 500 in active management; number of days in the period for the frontiers \\
+$R\in\R^{S\times n}$ & scenario matrix; $R_{si}$ is the spread return (\%) of country $i$ on day $s$ \\
+$r_s\in\R^n$ & vector of the returns of the $n$ countries on day $s$ (transpose of row $s$ of $R$) \\
+$\alpha$ & confidence level of the CVaR: $\alpha=0.95$ \\
+$\mu\in\R^n$ & mean returns over the scenarios: $\mu=\frac1S\sum_{s=1}^S r_s$ \\
+$\bar\mu$ & minimum required expected return (target) \\
+$e_n,\ e_S$ & vectors of ones, of dimension $n$ and $S$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Decision variables}} \\
+$x^+\in\R^n$ & long positions: amounts of protection \emph{bought} on each country \\
+$x^-\in\R^n$ & short positions: amounts of protection \emph{sold} on each country \\
+$x=x^+-x^-$ & net exposure (for strategy L, $x^-=0$ and $x=x^+$) \\
+$\gamma\in\R$ & loss threshold; at the optimum, empirical VaR of the portfolio \\
+$u\in\R^S$ & $u_s$: excess of the day-$s$ loss over $\gamma$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Derived quantities}} \\
+$L_s=-r_s^\top x$ & portfolio loss on day $s$ \\
+$\mu^\top x$ & portfolio expected return \\
+Optimal value & empirical 95\,\% CVaR of the optimal portfolio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Allocations are expressed as fractions of a unit endowment: $x_i^+=0.2$ means that 20\,\% of the endowment is used to buy protection on country $i$.
+
+\subsection{Strategy L: long positions}
+
+The investor only buys protection and allocates the whole endowment across countries:
+\begin{equation}
+\begin{aligned}
+  \min_{x\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.t.}\quad & u_s \ge -r_s^\top x - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x \ge \bar\mu, \\
+  & e_n^\top x = 1, \qquad x \ge 0 .
+\end{aligned}
+\label{eq:L}
+\end{equation}
+The constraint $e_n^\top x=1$ requires the whole endowment to be invested, and $x\ge0$ forbids selling protection. This programme is exactly programme~\eqref{eq:lp-cours}, with $H=R$ and $w=x$.
+
+\subsection{Strategy LS: unhedged long and short positions}
+
+The speculator may also sell protection. Long and short positions are separate variables:
+\begin{equation}
+\begin{aligned}
+  \min_{x^+,\,x^-\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.t.}\quad & u_s \ge -r_s^\top x^+ + r_s^\top x^- - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x^+ - \mu^\top x^- \ge \bar\mu, \\
+  & e_n^\top (x^+ - x^-) = 1, \\
+  & 0 \le x^+_i \le 1, \quad 0 \le x^-_i \le 1, && i=1,\dots,n .
+\end{aligned}
+\label{eq:LS}
+\end{equation}
+The loss on day $s$ is $-r_s^\top(x^+-x^-)$: a short position gains when the spread falls. The budget constraint applies to the net exposure, which must equal the endowment. The bounds $x_i^\pm\le1$ limit each individual position to the endowment. The \emph{sum} of short positions, however, is not bounded: the strategy can sell protection on several countries to finance purchases of protection exceeding the endowment.
+
+\subsection{Strategy NZ: hedged positions}
+
+The market maker sells as much protection as it buys. Its endowment serves as collateral:
+\begin{equation}
+\begin{aligned}
+  \min_{x^+,\,x^-\in\R^n,\ \gamma\in\R,\ u\in\R^S}\quad & \gamma + \frac{1}{S(1-\alpha)}\, e_S^\top u \\
+  \text{s.t.}\quad & u_s \ge -r_s^\top x^+ + r_s^\top x^- - \gamma, && s=1,\dots,S, \\
+  & u_s \ge 0, && s=1,\dots,S, \\
+  & \mu^\top x^+ - \mu^\top x^- \ge \bar\mu, \\
+  & e_n^\top x^+ = 1, \qquad e_n^\top x^- = 1, \\
+  & 0 \le x^+_i \le 1, \quad 0 \le x^-_i \le 1, && i=1,\dots,n .
+\end{aligned}
+\label{eq:NZ}
+\end{equation}
+The two budget constraints require the sum of long positions and the sum of short positions each to equal the endowment. The total net exposure is therefore zero, hence the name ``net zero''. The portfolio $x^+=x^-$, which buys and sells the same protection on the same country, is admissible: its loss is zero in every scenario, and so is its CVaR. This is the ``zero-risk position'' mentioned by the article.
+
+\subsection{Efficient frontier}
+
+For each strategy and each set of scenarios, we compute:
+\begin{enumerate}
+  \item the minimum-CVaR portfolio, solution of the programme without the return constraint; its expected return is denoted $R_{min}$;
+  \item the maximum expected return portfolio, solution of $\max\mu^\top x$ over the admissible set; its return is denoted $R_{max}$. When several portfolios attain this maximum, the one with minimum CVaR is kept;
+  \item 23 intermediate portfolios, obtained by solving the programme with $\bar\mu$ evenly spaced between $R_{min}$ and $R_{max}$.
+\end{enumerate}
+Each frontier thus has 25 points. All programmes are solved with the HiGHS algorithm \citep{HiGHS2018}, available through the \texttt{linprog} function of the SciPy library.
+
+\subsection{Transaction costs}
+
+Proportional costs are set at $c=0.5\,\%$ of the amount traded. The long and short legs are treated separately, since buying and selling protection on the same country are two distinct contracts. The volume traded when moving from positions $(x^+_{t-1},x^-_{t-1})$ to positions $(x^+_t,x^-_t)$ is
+\[
+  \mathcal V_t = \sum_{i=1}^n \big|x^+_{i,t} - x^+_{i,t-1}\big| + \sum_{i=1}^n \big|x^-_{i,t} - x^-_{i,t-1}\big| ,
+\]
+and the corresponding cost is $100\,c\,\mathcal V_t$ percentage points of the endowment. The article does not say whether this cost enters the optimisation programme or is only deducted from the realised return. The replication deducts it from the realised return (\emph{ex post}). Programmes (\ref{eq:L}) to (\ref{eq:NZ}) are therefore solved as written. The version that builds the cost into the programme is studied in chapter~\ref{ch:prolongements}.
+
+% ----------------------------------------------------------------
+\section{Active management protocol}
+\label{sec:met-backtest}
+
+The protocol reproduces section 5 of the article. The days of the common period are numbered from 1 to 1,942. For $k=0,\dots,1{,}441$:
+\begin{enumerate}
+  \item the scenario matrix $R_k$ consists of the returns of days $k+1$ to $k+500$ (rolling 500-day window);
+  \item $R_{min}$ and $R_{max}$ are computed on the frontier of $R_k$, followed by the two intermediate targets $R_{mid}=\frac12(R_{min}+R_{max})$ and $R_{up}=\frac12(R_{mid}+R_{max})$;
+  \item for each of the four targets, the minimum-CVaR portfolio under the constraint $\mu^\top x\ge$ target is retained (for $R_{min}$, without a return constraint);
+  \item the realised return of day $k+501$, net of costs, is recorded: $r^p_{k+501} = x_k^\top r_{k+501} - 100\,c\,\mathcal V_k$;
+  \item wealth evolves according to $W_{k+1} = W_k\,(1+r^p_{k+501}/100)$, with $W_0=100$.
+\end{enumerate}
+The first realised return is that of 9 September 2010 and the last that of 18 March 2016. The initial portfolio is empty, so the first allocation bears a set-up cost. For weekly rebalancing, steps 2 and 3 are executed only one day in five; on the other days, positions are kept and no cost is paid. In the tables, the target $R_{up}$ is denoted ``Rup''; the article denotes it $\tfrac12(R_{mid}+R_{max})$.
+
+% ----------------------------------------------------------------
+\section{Performance measures}
+\label{sec:met-perf}
+
+Only the measures used in the results are retained. Let $r^p_t$ be the daily return (in \%) of a strategy over the $N=1{,}442$ test days, $r^f_t$ the daily risk-free rate, $e_t=r^p_t-r^f_t$ the excess return, $\bar e$ its mean and $\hat\sigma(e)$ its empirical standard deviation ($N-1$ estimator).
+
+\begin{itemize}
+  \item \textbf{Annualised return}: $\big(W_N/W_0\big)^{252/N}-1$, where $W_N$ is final wealth. It measures the average annual growth rate of wealth.
+  \item \textbf{Sharpe ratio} \citep{Sharpe1994}: $\text{SR}=\sqrt{252}\;\bar e/\hat\sigma(e)$. The factor $\sqrt{252}$ annualises the daily ratio.
+  \item \textbf{Ziemba ratio} \citep{Ziemba2005}: \[\text{DSR}=\sqrt{252}\;\frac{\bar e}{\sqrt2\,\sigma_-},\qquad \sigma_-^2=\frac{1}{N-1}\sum_{t=1}^N \min(e_t,0)^2 .\]
+  \item \textbf{Number of assets held}: number of countries whose gross position $x^+_i+x^-_i$ exceeds $10^{-4}$.
+  \item \textbf{Gini coefficient of positions}: for the $n_h$ positions held $a_i=x^+_i+x^-_i$, with mean $\bar a$, $G=\sum_{i}\sum_{j}|a_i-a_j|\,/\,(2n_h^2\bar a)$. It equals 0 if all positions are equal and increases with portfolio concentration.
+\end{itemize}

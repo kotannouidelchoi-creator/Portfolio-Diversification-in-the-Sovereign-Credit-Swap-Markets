@@ -1,0 +1,30 @@
+% ================================================================ GENERAL CONCLUSION
+\chapter{General conclusion}
+\label{ch:conclusion}
+
+This report has presented, explained in plain language and replicated the article by \citet{CLZ2018}, which studies the diversification of portfolios of European sovereign CDS using CVaR optimisation. The replication, carried out in Python on the original Datastream data, answers the three questions raised in the introduction.
+
+\paragraph{(Q1) Regimes.} Sovereign CDS markets went through distinct regimes, partly common to the different sovereigns. The Qu--Perron test recovers exactly the four common break dates of the article, which delimit a turbulent regime (October 2008 -- November 2010), a crisis regime (November 2010 -- February 2013) and a post-crisis regime. Country by country, the 71 published Bai--Perron breaks are recovered within one business day, and none is more than five business days away. These breaks are not perfectly synchronised: Germany, Ireland, the CESEE countries and the Baltic countries each follow their own calendar, a sign that part of the risk is specific to each sovereign. The volatility break in returns precedes the break in spread levels by five months.
+
+\paragraph{(Q2) Static diversification.} Geographical diversification improves the return--extreme risk trade-off for all three strategies and in all three regimes. For strategy L, the CVaR of the most prudent portfolio falls from 10.4\,\% to 4.6\,\% per day when moving from the two core countries to the eighteen countries, a 56\,\% reduction. The ranking of the strategies is stable: NZ dominates at low risk levels, LS at high levels, and L is dominated. The group of countries that brings the most diversification nevertheless changes with the regime, the CESEE clearly dominating after the crisis. Using the CVaR is justified: normality of returns is rejected for all 54 country--regime pairs.
+
+\paragraph{(Q3) Active management.} The answer is nuanced. Before transaction costs, the replication recovers the returns published for strategies L and NZ: 10.6\,\% per year against 10.35\,\% for NZ at $R_{mid}$, 6.1\,\% against 5.65\,\% for L at $R_{mid}$. These strategies then beat the benchmark by a wide margin, whose Sharpe ratio ($-0.316$ against $-0.304$ published) is reproduced. Once a 0.5\,\% cost on traded volume is deducted, daily-rebalanced returns become negative, while remaining above that of the benchmark for L and NZ. Only the NZ strategy rebalanced weekly with the Rup target beats both the benchmark and the risk-free asset after costs ($+13.0$\,\% per year, Sharpe 0.52). The LS strategy is not reproduced, most probably because of an exposure constraint not documented in the article. The extensions show that building costs into a one-day-horizon programme freezes the portfolio without solving the problem, and that the historical VaR underestimates the risk of the most flexible portfolios.
+
+All in all, the central message of the article is confirmed: the risk specific to each sovereign is large enough for diversification of sovereign CDS to reduce extreme risk, including during a crisis. Translating it into profitable active management, however, depends heavily on the treatment of transaction costs, which the article does not document.
+
+\section*{Limitations}
+
+\begin{itemize}
+  \item The benchmark used (DS Europe Sovereign 5Y CDS index) is not that of the article, and its composition changes abruptly on 13/01/2012. Its return is therefore not directly comparable with that of the published index.
+  \item As the authors' code is not available, several implementation choices had to be inferred: treatment of costs, solver, constraints of the LS strategy. The gaps in active management cannot be attributed with certainty to one or another of these sources.
+  \item The linear programmes often admit several optimal solutions. Measured turnover therefore partly depends on the solver, which affects the level of costs.
+  \item Like the article, this report measures returns as the log change in spreads and keeps the stale Datastream quotes.
+\end{itemize}
+
+\section*{Perspectives}
+
+Each of the two extensions studied opens an avenue for improving the methodology.
+\begin{enumerate}
+  \item \textbf{Transaction costs.} Make the horizon of the programme consistent with the costs, by amortising the cost of a reallocation over the expected holding period, or by adopting a multi-period stochastic programming model, as the authors suggest. A turnover penalty would also make it possible to choose, among equivalent optimal solutions, the one that changes the portfolio the least.
+  \item \textbf{Backtesting.} Complement the Kupiec test with a test of independence of exceedances, and use backtesting as a criterion for choosing the scenarios: exponential weighting of recent observations or simulation from a fat-tailed model, in order to reduce the estimation error of the CVaR.
+\end{enumerate}
